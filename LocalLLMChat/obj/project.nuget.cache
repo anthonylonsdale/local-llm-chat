@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "dgSpecHash": "xdekIopzxTY=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\alons\\VS Code Projects\\LOCAL LLM TEST\\LocalLLMChat\\LocalLLMChat.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\alons\\.nuget\\packages\\communitytoolkit.highperformance\\8.4.0\\communitytoolkit.highperformance.8.4.0.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\llamasharp\\0.25.0\\llamasharp.0.25.0.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\llamasharp.backend.cpu\\0.25.0\\llamasharp.backend.cpu.0.25.0.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\microsoft.bcl.asyncinterfaces\\9.0.8\\microsoft.bcl.asyncinterfaces.9.0.8.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\microsoft.extensions.ai.abstractions\\9.7.1\\microsoft.extensions.ai.abstractions.9.7.1.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\9.0.8\\microsoft.extensions.dependencyinjection.abstractions.9.0.8.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\9.0.8\\microsoft.extensions.logging.abstractions.9.0.8.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\system.diagnostics.diagnosticsource\\9.0.8\\system.diagnostics.diagnosticsource.9.0.8.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\system.numerics.tensors\\9.0.8\\system.numerics.tensors.9.0.8.nupkg.sha512"
+  ],
+  "logs": []
+}

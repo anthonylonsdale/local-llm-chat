@@ -1,0 +1,11 @@
+{
+  "Version": 1,
+  "Hash": "g6LsWVRMGw8mwe4+VAjbtimYrJXN7Yf8BRen7LGqBVg=",
+  "Source": "LocalLLMChat",
+  "BasePath": "_content/LocalLLMChat",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [],
+  "Assets": []
+}

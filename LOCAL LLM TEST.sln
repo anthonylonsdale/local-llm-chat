@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LocalLLMChat", "LocalLLMChat\LocalLLMChat.csproj", "{4F050C7D-8C93-99E7-4884-B33CA5080CEA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4F050C7D-8C93-99E7-4884-B33CA5080CEA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4F050C7D-8C93-99E7-4884-B33CA5080CEA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4F050C7D-8C93-99E7-4884-B33CA5080CEA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4F050C7D-8C93-99E7-4884-B33CA5080CEA}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {772F74D7-6E5E-4952-9CDC-5DB2E5D46951}
+	EndGlobalSection
+EndGlobal

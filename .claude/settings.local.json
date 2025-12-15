@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:thirty25.blog)",
+      "WebFetch(domain:scisharp.github.io)",
+      "WebFetch(domain:github.com)",
+      "Bash(dotnet build:*)"
+    ]
+  }
+}
