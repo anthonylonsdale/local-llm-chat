@@ -1,0 +1,627 @@
+@{
+    ViewData["Title"] = "RAG Debug Dashboard";
+    var stats = ViewBag.Stats as LocalLLMChat.Rag.RagStoreStats;
+    var documents = ViewBag.Documents as IReadOnlyList<LocalLLMChat.Rag.RagDocumentInfo>;
+    var config = ViewBag.Config as LocalLLMChat.Rag.RagConfig;
+}
+
+@section Styles {
+<style>
+    .dashboard {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding: 16px 24px;
+        background: rgba(255,255,255,0.95);
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .header h1 {
+        font-size: 24px;
+        color: #1f2937;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 12px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-primary {
+        background: #dc2626;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #b91c1c;
+    }
+
+    .btn-secondary {
+        background: #6b7280;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #4b5563;
+    }
+
+    .btn-danger {
+        background: #991b1b;
+        color: white;
+    }
+
+    .btn-danger:hover {
+        background: #7f1d1d;
+    }
+
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .stat-card {
+        background: rgba(255,255,255,0.95);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .stat-card h3 {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #6b7280;
+        margin-bottom: 8px;
+    }
+
+    .stat-card .value {
+        font-size: 32px;
+        font-weight: 600;
+        color: #1f2937;
+    }
+
+    .panel {
+        background: rgba(255,255,255,0.95);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .panel h2 {
+        font-size: 18px;
+        color: #1f2937;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .documents-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .documents-table th,
+    .documents-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .documents-table th {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    .documents-table tr:hover {
+        background: #f9fafb;
+    }
+
+    .documents-table .view-btn {
+        padding: 4px 12px;
+        font-size: 12px;
+        background: #e5e7eb;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .documents-table .view-btn:hover {
+        background: #d1d5db;
+    }
+
+    .search-section {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+    .search-input {
+        padding: 12px 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .search-input:focus {
+        border-color: #dc2626;
+    }
+
+    .search-results {
+        margin-top: 16px;
+    }
+
+    .search-hit {
+        background: #f9fafb;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+        border-left: 4px solid #dc2626;
+    }
+
+    .search-hit-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .search-hit-source {
+        font-weight: 500;
+        color: #1f2937;
+    }
+
+    .search-hit-score {
+        font-size: 12px;
+        background: #dc2626;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 4px;
+    }
+
+    .search-hit-text {
+        font-size: 13px;
+        color: #4b5563;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 12px;
+        max-width: 800px;
+        max-height: 80vh;
+        width: 90%;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .modal-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h3 {
+        font-size: 16px;
+        color: #1f2937;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #6b7280;
+    }
+
+    .modal-body {
+        padding: 20px;
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .chunk-item {
+        background: #f9fafb;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+
+    .chunk-item-header {
+        font-size: 12px;
+        color: #6b7280;
+        margin-bottom: 8px;
+    }
+
+    .chunk-item-text {
+        font-size: 13px;
+        color: #374151;
+        white-space: pre-wrap;
+        line-height: 1.5;
+    }
+
+    .status-message {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        display: none;
+    }
+
+    .status-message.success {
+        background: #d1fae5;
+        color: #065f46;
+        display: block;
+    }
+
+    .status-message.error {
+        background: #fee2e2;
+        color: #991b1b;
+        display: block;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #6b7280;
+    }
+
+    .config-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+    }
+
+    .config-item {
+        font-size: 13px;
+    }
+
+    .config-item label {
+        color: #6b7280;
+        display: block;
+        margin-bottom: 4px;
+    }
+
+    .config-item span {
+        color: #1f2937;
+        font-weight: 500;
+    }
+
+    .back-link {
+        color: white;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+</style>
+}
+
+<div class="dashboard">
+    <div class="header">
+        <div>
+            <h1>RAG Debug Dashboard</h1>
+            <a href="/" class="back-link" style="color: #6b7280;">&larr; Back to Chat</a>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-primary" onclick="ingestDocuments()" id="ingestBtn">Ingest Documents</button>
+            <button class="btn btn-secondary" onclick="refreshStats()">Refresh</button>
+            <button class="btn btn-danger" onclick="clearStore()">Clear Store</button>
+        </div>
+    </div>
+
+    <div id="statusMessage" class="status-message"></div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Total Chunks</h3>
+            <div class="value" id="totalChunks">@(stats?.TotalChunks ?? 0)</div>
+        </div>
+        <div class="stat-card">
+            <h3>Documents</h3>
+            <div class="value" id="uniqueDocs">@(stats?.UniqueDocuments ?? 0)</div>
+        </div>
+        <div class="stat-card">
+            <h3>Database Size</h3>
+            <div class="value" id="dbSize">@(stats?.DatabaseSize ?? "0 B")</div>
+        </div>
+        <div class="stat-card">
+            <h3>TopK Setting</h3>
+            <div class="value">@(config?.TopK ?? 5)</div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Configuration</h2>
+        <div class="config-grid">
+            <div class="config-item">
+                <label>Documents Root</label>
+                <span>@(config?.DocumentsRootPath ?? "N/A")</span>
+            </div>
+            <div class="config-item">
+                <label>Embedding Model</label>
+                <span>@(System.IO.Path.GetFileName(config?.EmbeddingModelPath ?? "N/A"))</span>
+            </div>
+            <div class="config-item">
+                <label>Chunk Max Chars</label>
+                <span>@(config?.ChunkMaxChars ?? 0)</span>
+            </div>
+            <div class="config-item">
+                <label>Chunk Overlap</label>
+                <span>@(config?.ChunkOverlapChars ?? 0)</span>
+            </div>
+            <div class="config-item">
+                <label>Max Context Chars</label>
+                <span>@(config?.MaxContextChars ?? 0)</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Test Vector Search</h2>
+        <div class="search-section">
+            <input type="text" id="searchQuery" class="search-input" placeholder="Enter a test query to search the vector database..." />
+            <button class="btn btn-primary" onclick="testSearch()">Search</button>
+        </div>
+        <div id="searchResults" class="search-results"></div>
+    </div>
+
+    <div class="panel">
+        <h2>Indexed Documents</h2>
+        @if (documents != null && documents.Count > 0)
+        {
+            <table class="documents-table">
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>Chunks</th>
+                        <th>Last Ingested</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="documentsBody">
+                    @foreach (var doc in documents)
+                    {
+                        <tr>
+                            <td>@doc.SourceId</td>
+                            <td>@doc.ChunkCount</td>
+                            <td>@doc.LastIngested.LocalDateTime.ToString("g")</td>
+                            <td>
+                                <button class="view-btn" onclick="viewDocument('@doc.SourceId')">View Chunks</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="empty-state">
+                <p>No documents indexed yet.</p>
+                <p>Click "Ingest Documents" to index documents from the RagDocs folder.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<div id="documentModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle">Document Chunks</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function showStatus(message, isError = false) {
+        const el = document.getElementById('statusMessage');
+        el.textContent = message;
+        el.className = 'status-message ' + (isError ? 'error' : 'success');
+        setTimeout(() => { el.className = 'status-message'; }, 5000);
+    }
+
+    async function ingestDocuments() {
+        const btn = document.getElementById('ingestBtn');
+        btn.disabled = true;
+        btn.textContent = 'Ingesting...';
+
+        try {
+            const response = await fetch('/Rag/Ingest', { method: 'POST' });
+            const data = await response.json();
+
+            if (data.ok) {
+                showStatus(data.message);
+                updateStats(data.stats);
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showStatus('Ingestion failed: ' + data.error, true);
+            }
+        } catch (error) {
+            showStatus('Error: ' + error.message, true);
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Ingest Documents';
+        }
+    }
+
+    async function clearStore() {
+        if (!confirm('Are you sure you want to clear all indexed documents?')) return;
+
+        try {
+            const response = await fetch('/Rag/Clear', { method: 'POST' });
+            const data = await response.json();
+
+            if (data.ok) {
+                showStatus('Vector store cleared');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showStatus('Clear failed: ' + data.error, true);
+            }
+        } catch (error) {
+            showStatus('Error: ' + error.message, true);
+        }
+    }
+
+    async function refreshStats() {
+        try {
+            const response = await fetch('/Rag/Stats');
+            const stats = await response.json();
+            updateStats(stats);
+            showStatus('Stats refreshed');
+        } catch (error) {
+            showStatus('Error: ' + error.message, true);
+        }
+    }
+
+    function updateStats(stats) {
+        document.getElementById('totalChunks').textContent = stats.totalChunks;
+        document.getElementById('uniqueDocs').textContent = stats.uniqueDocuments;
+        document.getElementById('dbSize').textContent = stats.databaseSize;
+    }
+
+    async function testSearch() {
+        const query = document.getElementById('searchQuery').value;
+        if (!query.trim()) {
+            showStatus('Please enter a search query', true);
+            return;
+        }
+
+        const resultsDiv = document.getElementById('searchResults');
+        resultsDiv.innerHTML = '<p>Searching...</p>';
+
+        try {
+            const response = await fetch('/Rag/TestSearch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query })
+            });
+            const data = await response.json();
+
+            if (data.hits && data.hits.length > 0) {
+                let html = `<p style="font-size: 12px; color: #6b7280; margin-bottom: 12px;">Found ${data.hits.length} results in ${data.searchTimeMs}ms</p>`;
+                data.hits.forEach((hit, i) => {
+                    html += `
+                        <div class="search-hit">
+                            <div class="search-hit-header">
+                                <span class="search-hit-source">${hit.sourceId} (Chunk #${hit.chunkIndex})</span>
+                                <span class="search-hit-score">Score: ${hit.score.toFixed(4)}</span>
+                            </div>
+                            <div class="search-hit-text">${escapeHtml(hit.text)}</div>
+                        </div>
+                    `;
+                });
+                resultsDiv.innerHTML = html;
+            } else {
+                resultsDiv.innerHTML = '<p class="empty-state">No results found. Make sure documents are ingested.</p>';
+            }
+        } catch (error) {
+            resultsDiv.innerHTML = '<p class="empty-state" style="color: #991b1b;">Error: ' + error.message + '</p>';
+        }
+    }
+
+    async function viewDocument(sourceId) {
+        document.getElementById('modalTitle').textContent = sourceId;
+        document.getElementById('modalBody').innerHTML = '<p>Loading...</p>';
+        document.getElementById('documentModal').classList.add('active');
+
+        try {
+            const response = await fetch('/Rag/Document/' + encodeURIComponent(sourceId));
+            const data = await response.json();
+
+            if (data.chunks && data.chunks.length > 0) {
+                let html = '';
+                data.chunks.forEach(chunk => {
+                    html += `
+                        <div class="chunk-item">
+                            <div class="chunk-item-header">Chunk #${chunk.chunkIndex} | ${chunk.text.length} chars</div>
+                            <div class="chunk-item-text">${escapeHtml(chunk.text)}</div>
+                        </div>
+                    `;
+                });
+                document.getElementById('modalBody').innerHTML = html;
+            } else {
+                document.getElementById('modalBody').innerHTML = '<p>No chunks found.</p>';
+            }
+        } catch (error) {
+            document.getElementById('modalBody').innerHTML = '<p style="color: #991b1b;">Error: ' + error.message + '</p>';
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('documentModal').classList.remove('active');
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Close modal on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+    });
+
+    // Close modal on backdrop click
+    document.getElementById('documentModal').addEventListener('click', (e) => {
+        if (e.target.classList.contains('modal')) closeModal();
+    });
+
+    // Search on Enter key
+    document.getElementById('searchQuery').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') testSearch();
+    });
+</script>
+}

@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__ide__getDiagnostics",
+      "Bash(dotnet build:*)",
+      "Bash(timeout 10 dotnet run:*)",
+      "Bash(timeout 15 dotnet run:*)",
+      "Bash(dir \"C:\\Users\\alons\\VS Code Projects\\LOCAL LLM TEST\\LocalLLMChat\\App_Data\\RagDocs\")",
+      "Bash(dir \"C:\\Users\\alons\\VS Code Projects\\LOCAL LLM TEST\\LocalLLMChat\\Views\")"
+    ]
+  }
+}

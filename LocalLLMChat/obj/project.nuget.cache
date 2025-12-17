@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "xdekIopzxTY=",
+  "dgSpecHash": "zvUhP1RdmIA=",
   "success": true,
   "projectFilePath": "C:\\Users\\alons\\VS Code Projects\\LOCAL LLM TEST\\LocalLLMChat\\LocalLLMChat.csproj",
   "expectedPackageFiles": [
@@ -8,11 +8,37 @@
     "C:\\Users\\alons\\.nuget\\packages\\llamasharp\\0.25.0\\llamasharp.0.25.0.nupkg.sha512",
     "C:\\Users\\alons\\.nuget\\packages\\llamasharp.backend.cpu\\0.25.0\\llamasharp.backend.cpu.0.25.0.nupkg.sha512",
     "C:\\Users\\alons\\.nuget\\packages\\microsoft.bcl.asyncinterfaces\\9.0.8\\microsoft.bcl.asyncinterfaces.9.0.8.nupkg.sha512",
-    "C:\\Users\\alons\\.nuget\\packages\\microsoft.extensions.ai.abstractions\\9.7.1\\microsoft.extensions.ai.abstractions.9.7.1.nupkg.sha512",
-    "C:\\Users\\alons\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\9.0.8\\microsoft.extensions.dependencyinjection.abstractions.9.0.8.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\microsoft.data.sqlite\\9.0.10\\microsoft.data.sqlite.9.0.10.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\microsoft.data.sqlite.core\\9.0.10\\microsoft.data.sqlite.core.9.0.10.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\microsoft.extensions.ai.abstractions\\10.0.1\\microsoft.extensions.ai.abstractions.10.0.1.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\microsoft.extensions.dependencyinjection.abstractions\\10.0.0\\microsoft.extensions.dependencyinjection.abstractions.10.0.0.nupkg.sha512",
     "C:\\Users\\alons\\.nuget\\packages\\microsoft.extensions.logging.abstractions\\9.0.8\\microsoft.extensions.logging.abstractions.9.0.8.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\microsoft.extensions.vectordata.abstractions\\9.7.0\\microsoft.extensions.vectordata.abstractions.9.7.0.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\microsoft.semantickernel.connectors.sqlitevec\\1.68.0-preview\\microsoft.semantickernel.connectors.sqlitevec.1.68.0-preview.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\pdfpig\\0.1.9\\pdfpig.0.1.9.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\sqlite-vec\\0.1.7-alpha.2.1\\sqlite-vec.0.1.7-alpha.2.1.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\sqlitepclraw.bundle_e_sqlite3\\2.1.10\\sqlitepclraw.bundle_e_sqlite3.2.1.10.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\sqlitepclraw.core\\2.1.10\\sqlitepclraw.core.2.1.10.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\sqlitepclraw.lib.e_sqlite3\\2.1.10\\sqlitepclraw.lib.e_sqlite3.2.1.10.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\sqlitepclraw.provider.e_sqlite3\\2.1.10\\sqlitepclraw.provider.e_sqlite3.2.1.10.nupkg.sha512",
     "C:\\Users\\alons\\.nuget\\packages\\system.diagnostics.diagnosticsource\\9.0.8\\system.diagnostics.diagnosticsource.9.0.8.nupkg.sha512",
-    "C:\\Users\\alons\\.nuget\\packages\\system.numerics.tensors\\9.0.8\\system.numerics.tensors.9.0.8.nupkg.sha512"
+    "C:\\Users\\alons\\.nuget\\packages\\system.io.pipelines\\10.0.0\\system.io.pipelines.10.0.0.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\system.linq.asyncenumerable\\10.0.0\\system.linq.asyncenumerable.10.0.0.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\system.memory\\4.5.3\\system.memory.4.5.3.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\system.numerics.tensors\\10.0.0\\system.numerics.tensors.10.0.0.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\system.text.encodings.web\\10.0.0\\system.text.encodings.web.10.0.0.nupkg.sha512",
+    "C:\\Users\\alons\\.nuget\\packages\\system.text.json\\10.0.0\\system.text.json.10.0.0.nupkg.sha512"
   ],
-  "logs": []
+  "logs": [
+    {
+      "code": "NU1603",
+      "level": "Warning",
+      "warningLevel": 1,
+      "message": "LocalLLMChat depends on PdfPig (>= 0.1.9-alpha001-patch1) but PdfPig 0.1.9-alpha001-patch1 was not found. An approximate best match of PdfPig 0.1.9 was resolved.",
+      "libraryId": "PdfPig",
+      "targetGraphs": [
+        "net8.0"
+      ]
+    }
+  ]
 }

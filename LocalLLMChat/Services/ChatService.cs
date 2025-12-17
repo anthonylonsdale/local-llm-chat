@@ -1,5 +1,6 @@
 using LocalLLMChat.Models;
 using LocalLLMChat.Services.Plugins;
+using LocalLLMChat.Rag;
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
 
@@ -8,17 +9,23 @@ namespace LocalLLMChat.Services;
 public class ChatService : IChatService
 {
     private readonly ILlmService _llmService;
+    private readonly Rag.RagPipeline _ragPipeline;
     private readonly IEnumerable<IChatPlugin> _plugins;
     private readonly ILogger<ChatService> _logger;
+    private readonly IServerDebugLog _debugLog;
     private readonly ConcurrentDictionary<string, ChatSession> _sessions = new();
 
     public ChatService(
         ILlmService llmService,
+        Rag.RagPipeline ragPipeline,
         IEnumerable<IChatPlugin> plugins,
+        IServerDebugLog debugLog,
         ILogger<ChatService> logger)
     {
         _llmService = llmService;
+        _ragPipeline = ragPipeline;
         _plugins = plugins.OrderBy(p => p.Priority).ToList();
+        _debugLog = debugLog;
         _logger = logger;
     }
 
@@ -48,6 +55,8 @@ public class ChatService : IChatService
     {
         try
         {
+            _debugLog.Add("chat", $"ProcessMessage (stream=false), msg len={request.Message?.Length ?? 0}");
+
             // Get or create session
             var session = string.IsNullOrEmpty(request.SessionId)
                 ? CreateSession()
@@ -74,13 +83,27 @@ public class ChatService : IChatService
                 };
             }
 
-            // Generate response from LLM
-            _logger.LogDebug("Sending prompt to LLM: {Prompt}", context.ProcessedPrompt);
-            context.Response = await _llmService.GenerateResponseAsync(context.ProcessedPrompt, cancellationToken);
+            if (request.UseRag)
+            {
+                _debugLog.Add("chat", "RAG mode active (sync)");
+                var ragResult = await _ragPipeline.AskAsync(context.ProcessedPrompt, cancellationToken);
+                var sourcesText = ragResult.Sources.Any()
+                    ? "\n\nSources:\n" + string.Join("\n", ragResult.Sources.Select(s => $"{s.SourceId} #{s.ChunkIndex} (score {s.Score:F3})"))
+                    : string.Empty;
+                context.Response = ragResult.Answer + sourcesText;
+            }
+            else
+            {
+                // Generate response from LLM
+                _logger.LogDebug("Sending prompt to LLM: {Prompt}", context.ProcessedPrompt);
+                _debugLog.Add("chat", $"LLM request len={context.ProcessedPrompt.Length}");
+                context.Response = await _llmService.GenerateResponseAsync(context.ProcessedPrompt, cancellationToken);
+            }
 
             // Run post-inference plugins
             context = await RunPostInferencePluginsAsync(context, cancellationToken);
 
+            _debugLog.Add("chat", $"LLM response len={context.Response.Length}");
             return new ChatResponse
             {
                 Response = context.Response,
@@ -91,6 +114,7 @@ public class ChatService : IChatService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing message");
+            _debugLog.Add("chat", $"Error: {ex.Message}");
             return new ChatResponse
             {
                 Response = string.Empty,
@@ -101,10 +125,10 @@ public class ChatService : IChatService
         }
     }
 
-    public async IAsyncEnumerable<string> ProcessMessageStreamingAsync(
-        ChatRequest request,
-        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    public async IAsyncEnumerable<string> ProcessMessageStreamingAsync(ChatRequest request, [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
+        _debugLog.Add("chat", $"ProcessMessage (stream=true), msg len={request.Message?.Length ?? 0}");
+
         // Get or create session
         var session = string.IsNullOrEmpty(request.SessionId)
             ? CreateSession()
@@ -127,20 +151,35 @@ public class ChatService : IChatService
             yield break;
         }
 
-        // Stream response from LLM
-        var fullResponse = new System.Text.StringBuilder();
-
-        await foreach (var token in _llmService.GenerateStreamingResponseAsync(context.ProcessedPrompt, cancellationToken))
+        if (request.UseRag)
         {
-            fullResponse.Append(token);
-            yield return token;
+            _debugLog.Add("chat", "RAG mode active (stream)");
+            var result = await _ragPipeline.AskAsync(context.ProcessedPrompt, cancellationToken);
+            var sourcesText = result.Sources.Any()
+                ? "\n\nSources:\n" + string.Join("\n", result.Sources.Select(s => $"{s.SourceId} #{s.ChunkIndex} (score {s.Score:F3})"))
+                : string.Empty;
+            yield return result.Answer + sourcesText;
+            yield break;
         }
+        else
+        {
+            // Stream response from LLM
+            var fullResponse = new System.Text.StringBuilder();
 
-        // Update context with full response for post-processing
-        context.Response = fullResponse.ToString();
+            await foreach (var token in _llmService.GenerateStreamingResponseAsync(context.ProcessedPrompt, cancellationToken))
+            {
+                fullResponse.Append(token);
+                yield return token;
+            }
 
-        // Run post-inference plugins (for history, etc.)
-        await RunPostInferencePluginsAsync(context, cancellationToken);
+            // Update context with full response for post-processing
+            context.Response = fullResponse.ToString();
+
+            // Run post-inference plugins (for history, etc.)
+            await RunPostInferencePluginsAsync(context, cancellationToken);
+
+            _debugLog.Add("chat", $"Stream complete, len={context.Response.Length}");
+        }
     }
 
     private async Task<PluginContext> RunPreInferencePluginsAsync(PluginContext context, CancellationToken cancellationToken)

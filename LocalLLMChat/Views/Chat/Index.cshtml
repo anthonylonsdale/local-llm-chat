@@ -1,9 +1,15 @@
-@{
+﻿@{
     ViewData["Title"] = "Chat";
 }
 
 @section Styles {
 <style>
+    :root {
+        --gradient-main: linear-gradient(135deg, #b91c1c 0%, #ef4444 50%, #f97316 100%);
+        --gradient-strong: linear-gradient(135deg, #dc2626 0%, #ef4444 50%, #f97316 100%);
+        --gradient-horizontal: linear-gradient(90deg, #b91c1c 0%, #ef4444 50%, #f97316 100%);
+    }
+
     .chat-wrapper {
         display: flex;
         justify-content: center;
@@ -80,6 +86,8 @@
         align-items: center;
         justify-content: center;
         transition: all 0.2s;
+        text-decoration: none;
+        color: inherit;
     }
 
     .header-toggle:hover {
@@ -88,9 +96,9 @@
     }
 
     .header-toggle.active {
-        background: #ede9fe;
-        border-color: #a78bfa;
-        color: #7c3aed;
+        background: #e0f2fe;
+        border-color: #7dd3fc;
+        color: #0ea5e9;
     }
 
     .header-toggle svg {
@@ -168,7 +176,7 @@
     }
 
     .message.user {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--gradient-main);
         color: white;
         align-self: flex-end;
         border-bottom-right-radius: 6px;
@@ -222,8 +230,8 @@
     }
 
     .chat-input:focus {
-        border-color: #667eea;
-        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        border-color: #0ea5e9;
+        box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
         background: white;
     }
 
@@ -236,7 +244,7 @@
         height: 48px;
         border-radius: 14px;
         border: none;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--gradient-main);
         color: white;
         cursor: pointer;
         display: flex;
@@ -248,7 +256,7 @@
 
     .send-btn:hover:not(:disabled) {
         transform: scale(1.05);
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        box-shadow: 0 4px 12px rgba(14, 165, 233, 0.4);
     }
 
     .send-btn:disabled {
@@ -285,9 +293,9 @@
     }
 
     .action-btn.active {
-        background: #ede9fe;
-        border-color: #a78bfa;
-        color: #7c3aed;
+        background: #e0f2fe;
+        border-color: #bae6fd;
+        color: #0ea5e9;
     }
 
     .welcome-container {
@@ -303,7 +311,7 @@
     .welcome-icon {
         width: 64px;
         height: 64px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--gradient-strong);
         border-radius: 20px;
         display: flex;
         align-items: center;
@@ -394,8 +402,8 @@
     }
 
     .panel-tab.active {
-        color: #7c3aed;
-        border-bottom-color: #7c3aed;
+        color: #0ea5e9;
+        border-bottom-color: #0ea5e9;
     }
 
     .panel-content {
@@ -463,7 +471,7 @@
         -webkit-appearance: none;
         width: 16px;
         height: 16px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--gradient-main);
         border-radius: 50%;
         cursor: pointer;
     }
@@ -484,7 +492,7 @@
     }
 
     .setting-input:focus, .setting-textarea:focus {
-        border-color: #667eea;
+        border-color: #0ea5e9;
     }
 
     .panel-footer {
@@ -505,7 +513,7 @@
     }
 
     .panel-btn.primary {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--gradient-main);
         color: white;
         border: none;
     }
@@ -514,6 +522,49 @@
         background: white;
         color: #6b7280;
         border: 1px solid #e5e7eb;
+    }
+
+    .system-prompt {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        padding: 14px;
+        font-size: 0.95rem;
+        background: linear-gradient(180deg, #fff7f7 0%, #ffffff 90%);
+        min-height: 110px;
+        box-shadow: inset 0 1px 2px rgba(0,0,0,0.04);
+    }
+
+    .panel-content {
+        padding-bottom: 32px;
+    }
+
+    .panel-note {
+        font-size: 0.78rem;
+        color: #6b7280;
+        margin-top: 6px;
+    }
+
+    .header-toggle.rag {
+        width: auto;
+        padding: 0 12px;
+        font-weight: 700;
+        border-color: #fecdd3;
+        color: #b91c1c;
+        background: #fff1f2;
+    }
+
+    .header-toggle.rag.active {
+        background: var(--gradient-main);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 6px 14px rgba(185, 28, 28, 0.3);
+    }
+
+    .header-toggle.ghost {
+        background: #fffaf0;
+        border-color: #fecdd3;
+        color: #b91c1c;
     }
 
     /* Diagnostics Panel Styles */
@@ -570,7 +621,7 @@
 
     .progress-fill {
         height: 100%;
-        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        background: var(--gradient-horizontal);
         border-radius: 3px;
         transition: width 0.3s ease;
     }
@@ -622,13 +673,13 @@
         align-items: center;
         gap: 8px;
         padding: 10px 14px;
-        background: linear-gradient(90deg, #f0fdf4 0%, #dcfce7 100%);
+        background: linear-gradient(90deg, #e0f2fe 0%, #dbeafe 100%);
         border-radius: 8px;
         margin-bottom: 12px;
     }
 
     .gen-indicator.generating {
-        background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%);
+        background: linear-gradient(90deg, #fff7ed 0%, #ffedd5 100%);
         animation: gen-pulse 2s infinite;
     }
 
@@ -745,22 +796,23 @@
     }
 
     .candidate-prob-bar {
-        width: 60px;
-        height: 6px;
+        flex: 1;
+        min-width: 120px;
+        height: 8px;
         background: #e5e7eb;
-        border-radius: 3px;
+        border-radius: 4px;
         overflow: hidden;
     }
 
     .candidate-prob-fill {
         height: 100%;
-        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
-        border-radius: 3px;
+        background: var(--gradient-horizontal);
+        border-radius: 4px;
         transition: width 0.2s;
     }
 
     .candidate-prob {
-        width: 50px;
+        width: 64px;
         text-align: right;
         font-family: monospace;
         color: #6b7280;
@@ -786,8 +838,539 @@
         background: #d1d5db;
         border-radius: 3px;
     }
+
+    /* Debug overlay */
+    .debug-panel {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        width: 280px;
+        max-height: 40vh;
+        background: rgba(15, 23, 42, 0.9);
+        color: #f3f4f6;
+        border-radius: 10px;
+        padding: 10px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    /* RAG Debug Panel - Bottom Left */
+    .rag-debug-panel {
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        width: 360px;
+        max-height: 45vh;
+        background: rgba(15, 23, 42, 0.95);
+        color: #f3f4f6;
+        border-radius: 12px;
+        padding: 12px;
+        z-index: 9998;
+        display: none;
+        flex-direction: column;
+        gap: 8px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(220, 38, 38, 0.3);
+    }
+
+    .rag-debug-panel.active {
+        display: flex;
+    }
+
+    .rag-debug-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .rag-debug-header h4 {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #f87171;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .rag-debug-header h4::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        background: #22c55e;
+        border-radius: 50%;
+        animation: pulse 1.5s infinite;
+    }
+
+    .rag-stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .rag-stat-item {
+        background: rgba(255,255,255,0.05);
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+    .rag-stat-label {
+        font-size: 0.65rem;
+        color: #9ca3af;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+
+    .rag-stat-value {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #f3f4f6;
+        font-family: 'SF Mono', Monaco, monospace;
+    }
+
+    .rag-context-section {
+        background: rgba(255,255,255,0.03);
+        border-radius: 8px;
+        padding: 10px;
+        max-height: 200px;
+        overflow-y: auto;
+    }
+
+    .rag-context-title {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .rag-chunk {
+        background: rgba(220, 38, 38, 0.1);
+        border-left: 3px solid #dc2626;
+        padding: 8px;
+        margin-bottom: 8px;
+        border-radius: 0 6px 6px 0;
+        font-size: 0.75rem;
+    }
+
+    .rag-chunk-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 4px;
+    }
+
+    .rag-chunk-source {
+        color: #f87171;
+        font-weight: 500;
+    }
+
+    .rag-chunk-score {
+        color: #22c55e;
+        font-family: monospace;
+    }
+
+    .rag-chunk-text {
+        color: #d1d5db;
+        line-height: 1.4;
+        max-height: 60px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* LLM Visualization Panel - Right Side */
+    .llm-viz-panel {
+        position: fixed;
+        top: 12px;
+        right: 12px;
+        width: 320px;
+        height: calc(100vh - 24px);
+        background: rgba(15, 23, 42, 0.95);
+        color: #f3f4f6;
+        border-radius: 12px;
+        padding: 12px;
+        z-index: 9997;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        overflow: hidden;
+    }
+
+    .llm-viz-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 8px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .llm-viz-header h4 {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #60a5fa;
+    }
+
+    .llm-viz-toggle {
+        background: rgba(255,255,255,0.1);
+        border: none;
+        color: #9ca3af;
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+        cursor: pointer;
+        font-size: 16px;
+    }
+
+    .llm-model-info {
+        background: rgba(255,255,255,0.05);
+        border-radius: 8px;
+        padding: 10px;
+        font-size: 0.75rem;
+    }
+
+    .llm-model-name {
+        color: #60a5fa;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .llm-model-stats {
+        display: flex;
+        gap: 12px;
+        color: #9ca3af;
+    }
+
+    .nn-canvas-container {
+        flex: 1;
+        position: relative;
+        min-height: 300px;
+        background: rgba(0,0,0,0.3);
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    #nnCanvas {
+        width: 100%;
+        height: 100%;
+    }
+
+    .layer-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 8px;
+        font-size: 0.65rem;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .legend-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .legend-dot.embedding { background: #22c55e; }
+    .legend-dot.attention { background: #eab308; }
+    .legend-dot.feedforward { background: #3b82f6; }
+    .legend-dot.normalization { background: #a855f7; }
+    .legend-dot.output { background: #ef4444; }
+
+    .activation-meter {
+        background: rgba(255,255,255,0.05);
+        border-radius: 8px;
+        padding: 10px;
+    }
+
+    .activation-meter h5 {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        text-transform: uppercase;
+        margin: 0 0 8px 0;
+    }
+
+    .activation-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .activation-bar-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .activation-bar-label {
+        width: 80px;
+        font-size: 0.65rem;
+        color: #6b7280;
+    }
+
+    .activation-bar-track {
+        flex: 1;
+        height: 6px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .activation-bar-fill {
+        height: 100%;
+        border-radius: 3px;
+        transition: width 0.15s ease;
+    }
+
+    .activation-bar-fill.embedding { background: linear-gradient(90deg, #22c55e, #4ade80); }
+    .activation-bar-fill.attention { background: linear-gradient(90deg, #eab308, #facc15); }
+    .activation-bar-fill.feedforward { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+    .activation-bar-fill.output { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+    .token-flow {
+        background: rgba(255,255,255,0.03);
+        border-radius: 8px;
+        padding: 8px;
+        max-height: 80px;
+        overflow-y: auto;
+    }
+
+    .token-flow h5 {
+        font-size: 0.65rem;
+        color: #9ca3af;
+        text-transform: uppercase;
+        margin: 0 0 6px 0;
+    }
+
+    .token-flow-items {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 3px;
+    }
+
+    .flow-token {
+        padding: 2px 6px;
+        background: rgba(59, 130, 246, 0.2);
+        border-radius: 4px;
+        font-size: 0.65rem;
+        font-family: monospace;
+        color: #93c5fd;
+        animation: tokenFadeIn 0.3s ease;
+    }
+
+    @@keyframes tokenFadeIn {
+        from { opacity: 0; transform: scale(0.8); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .processing-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: rgba(34, 197, 94, 0.1);
+        border-radius: 8px;
+        font-size: 0.75rem;
+    }
+
+    .processing-indicator.active {
+        background: rgba(234, 179, 8, 0.2);
+        animation: processingPulse 1.5s infinite;
+    }
+
+    @@keyframes processingPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.6; }
+    }
+
+    .processing-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+    }
+
+    .processing-indicator.active .processing-dot {
+        background: #eab308;
+        animation: pulse 1s infinite;
+    }
+
+    .debug-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .debug-panel h4 {
+        margin: 0;
+        font-size: 0.9rem;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+
+    .debug-toggle {
+        border: none;
+        background: rgba(255, 255, 255, 0.08);
+        color: #f3f4f6;
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+        cursor: pointer;
+        font-weight: 700;
+        line-height: 1;
+    }
+
+    .debug-log {
+        overflow-y: auto;
+        max-height: 30vh;
+        font-size: 0.78rem;
+        line-height: 1.3;
+        padding-right: 4px;
+    }
+
+    .debug-panel.collapsed {
+        max-height: 42px;
+        padding-bottom: 8px;
+    }
+
+    .debug-panel.collapsed .debug-log {
+        display: none;
+    }
+
+    .debug-entry {
+        margin-bottom: 4px;
+        color: #e5e7eb;
+        word-break: break-word;
+    }
+
+    .debug-entry time {
+        color: #9ca3af;
+        margin-right: 6px;
+        font-size: 0.72rem;
+    }
 </style>
 }
+
+<div class="debug-panel" id="debugPanel">
+    <div class="debug-header">
+        <h4>Debug Log</h4>
+        <button class="debug-toggle" id="debugToggle" aria-label="Toggle debug log">-</button>
+    </div>
+    <div id="debugLog" class="debug-log"></div>
+</div>
+
+<!-- RAG Debug Panel - Bottom Left -->
+<div class="rag-debug-panel" id="ragDebugPanel">
+    <div class="rag-debug-header">
+        <h4>RAG Pipeline</h4>
+        <button class="llm-viz-toggle" onclick="document.getElementById('ragDebugPanel').classList.remove('active')">x</button>
+    </div>
+    <div class="rag-stats-grid">
+        <div class="rag-stat-item">
+            <div class="rag-stat-label">Documents</div>
+            <div class="rag-stat-value" id="ragDocCount">0</div>
+        </div>
+        <div class="rag-stat-item">
+            <div class="rag-stat-label">Chunks Found</div>
+            <div class="rag-stat-value" id="ragChunkCount">0</div>
+        </div>
+        <div class="rag-stat-item">
+            <div class="rag-stat-label">Search Time</div>
+            <div class="rag-stat-value" id="ragSearchTime">0ms</div>
+        </div>
+        <div class="rag-stat-item">
+            <div class="rag-stat-label">Embedding Dim</div>
+            <div class="rag-stat-value" id="ragEmbedDim">384</div>
+        </div>
+    </div>
+    <div class="rag-context-section">
+        <div class="rag-context-title">Retrieved Context</div>
+        <div id="ragContextChunks">
+            <div style="color: #6b7280; font-size: 0.75rem;">No context retrieved yet...</div>
+        </div>
+    </div>
+</div>
+
+<!-- LLM Visualization Panel - Right Side -->
+<div class="llm-viz-panel" id="llmVizPanel">
+    <div class="llm-viz-header">
+        <h4>Neural Network Visualization</h4>
+        <button class="llm-viz-toggle" onclick="toggleLlmViz()">-</button>
+    </div>
+
+    <div class="llm-model-info">
+        <div class="llm-model-name" id="vizModelName">Llama-2-7B-Chat</div>
+        <div class="llm-model-stats">
+            <span>32 layers</span>
+            <span>4096 dim</span>
+            <span>32 heads</span>
+        </div>
+    </div>
+
+    <div class="processing-indicator" id="vizProcessing">
+        <div class="processing-dot"></div>
+        <span id="vizProcessingText">Idle</span>
+    </div>
+
+    <div class="nn-canvas-container">
+        <canvas id="nnCanvas"></canvas>
+    </div>
+
+    <div class="layer-legend">
+        <div class="legend-item"><div class="legend-dot embedding"></div>Embedding</div>
+        <div class="legend-item"><div class="legend-dot attention"></div>Attention</div>
+        <div class="legend-item"><div class="legend-dot feedforward"></div>FFN</div>
+        <div class="legend-item"><div class="legend-dot normalization"></div>LayerNorm</div>
+        <div class="legend-item"><div class="legend-dot output"></div>Output</div>
+    </div>
+
+    <div class="activation-meter">
+        <h5>Layer Activations</h5>
+        <div class="activation-bars">
+            <div class="activation-bar-row">
+                <span class="activation-bar-label">Embedding</span>
+                <div class="activation-bar-track">
+                    <div class="activation-bar-fill embedding" id="actEmbedding" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="activation-bar-row">
+                <span class="activation-bar-label">Attention</span>
+                <div class="activation-bar-track">
+                    <div class="activation-bar-fill attention" id="actAttention" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="activation-bar-row">
+                <span class="activation-bar-label">Feed Forward</span>
+                <div class="activation-bar-track">
+                    <div class="activation-bar-fill feedforward" id="actFeedforward" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="activation-bar-row">
+                <span class="activation-bar-label">Output</span>
+                <div class="activation-bar-track">
+                    <div class="activation-bar-fill output" id="actOutput" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="token-flow">
+        <h5>Token Flow</h5>
+        <div class="token-flow-items" id="tokenFlowItems"></div>
+    </div>
+</div>
 
 <div class="chat-wrapper">
     <div class="chat-card" id="chatCard">
@@ -798,13 +1381,19 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
                         </svg>
-                        Local LLM Chat
+                        llama-2-7b-chat.Q4_K_S Demo
                     </h1>
                     <div class="header-actions">
                         <div id="statusPill" class="status-pill">
                             <span class="status-dot"></span>
                             <span id="statusText">Ready</span>
                         </div>
+                        <button class="header-toggle rag" id="ragToggle" onclick="toggleRag()" title="Toggle offline RAG">
+                            <span id="ragToggleLabel">RAG Off</span>
+                        </button>
+                        <button class="header-toggle ghost" id="ragIngestBtn" onclick="ingestRag()" title="Rebuild offline RAG index">
+                            ⟳
+                        </button>
                         <button class="header-toggle" id="panelToggle" onclick="togglePanel()" title="Settings & Diagnostics">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <rect x="3" y="3" width="7" height="7"/>
@@ -826,8 +1415,6 @@
                                 <line x1="15" y1="9" x2="15.01" y2="9"/>
                             </svg>
                         </div>
-                        <h2>Welcome!</h2>
-                        <p>Start a conversation with your local LLM.</p>
                     </div>
                 </div>
 
@@ -964,7 +1551,7 @@
                     </div>
                 </div>
 
-                <!-- Settings Panel -->
+                                <!-- Settings Panel -->
                 <div class="panel-content" id="settingsPanel">
                     <div class="panel-section">
                         <h3>Model Info</h3>
@@ -979,6 +1566,142 @@
                         <div class="info-row">
                             <span class="info-label">GPU Layers</span>
                             <span class="info-value" id="gpuLayers">-</span>
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h3>Offline Knowledge (RAG)</h3>
+                        <div class="info-row">
+                            <span class="info-label">Status</span>
+                            <span class="info-value" id="ragStatusLabel">Disabled</span>
+                        </div>
+                        <div class="panel-buttons" style="gap: 8px; display: flex; margin-top: 10px;">
+                            <button class="panel-btn secondary" type="button" onclick="toggleRag()">Toggle RAG</button>
+                            <button class="panel-btn primary" type="button" id="ragPanelIngestBtn" onclick="ingestRag()">Build / Refresh Index</button>
+                        </div>
+                        <p class="panel-note">
+                            Uses only local files. Place docs under <code>App_Data/RagDocs</code> and ONNX model/tokenizer under <code>App_Data/models/all-minilm-l6-v2/</code>. Reload to apply.
+                        </p>
+                        <div class="panel-buttons" style="gap: 8px; display: flex; margin-top: 10px;">
+                            <button class="panel-btn secondary" type="button" onclick="togglePanel()">Back to Chat</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h3>Load Settings</h3>
+                        <div class="setting-item">
+                            <div class="setting-label">
+                                <span>Context Length</span>
+                                <span class="setting-value" id="lsContextValue">4096</span>
+                            </div>
+                            <input type="range" class="setting-slider" id="lsContextLength" min="256" max="262144" step="256" oninput="updateLoadSlider('lsContextLength','lsContextValue')">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-label">
+                                <span>GPU Offload Layers</span>
+                                <span class="setting-value" id="lsGpuValue">0</span>
+                            </div>
+                            <input type="range" class="setting-slider" id="lsGpuLayers" min="0" max="999" step="1" oninput="updateLoadSlider('lsGpuLayers','lsGpuValue')">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-label">
+                                <span>CPU Threads (-1 auto)</span>
+                                <span class="setting-value" id="lsThreadsValue">-1</span>
+                            </div>
+                            <input type="range" class="setting-slider" id="lsThreads" min="-1" max="128" step="1" oninput="updateLoadSlider('lsThreads','lsThreadsValue')">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-label">
+                                <span>Batch Size</span>
+                                <span class="setting-value" id="lsBatchValue">512</span>
+                            </div>
+                            <input type="range" class="setting-slider" id="lsBatch" min="32" max="4096" step="16" oninput="updateLoadSlider('lsBatch','lsBatchValue')">
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>CPU Only</span>
+                                <input type="checkbox" id="lsCpuOnly">
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>Offload KV Cache to GPU</span>
+                                <input type="checkbox" id="lsKvOffload">
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>Keep Model in Memory</span>
+                                <input type="checkbox" id="lsKeepInMemory">
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>Try mmap()</span>
+                                <input type="checkbox" id="lsMmap">
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>Use mlock()</span>
+                                <input type="checkbox" id="lsMlock">
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>Flash Attention</span>
+                                <input type="checkbox" id="lsFlash">
+                            </label>
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>Random Seed</span>
+                                <input type="checkbox" id="lsRandomSeed">
+                            </label>
+                            <input type="number" class="setting-input" id="lsSeed" value="0">
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>RoPE Base (optional)</span>
+                                <input type="checkbox" id="lsRopeBaseEnabled">
+                            </label>
+                            <input type="number" class="setting-input" id="lsRopeBase" step="0.01">
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>RoPE Scale (optional)</span>
+                                <input type="checkbox" id="lsRopeScaleEnabled">
+                            </label>
+                            <input type="number" class="setting-input" id="lsRopeScale" step="0.01">
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>K Cache Quant (exp)</span>
+                                <input type="checkbox" id="lsKCacheEnabled">
+                            </label>
+                            <input type="text" class="setting-input" id="lsKCacheType" placeholder="e.g., Q4_0">
+                        </div>
+                        <div class="setting-item">
+                            <label class="setting-label">
+                                <span>V Cache Quant (exp)</span>
+                                <input type="checkbox" id="lsVCacheEnabled">
+                            </label>
+                            <input type="text" class="setting-input" id="lsVCacheType" placeholder="e.g., Q4_0">
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-label">
+                                <span>Override Domain</span>
+                            </div>
+                            <select id="lsDomain" class="setting-input">
+                                <option>No Override</option>
+                                <option>General</option>
+                                <option>Code</option>
+                                <option>Creative</option>
+                                <option>Strict</option>
+                            </select>
+                        </div>
+                        <div class="panel-buttons">
+                            <button class="panel-btn primary" onclick="saveLoadSettings()">Save Load Settings</button>
                         </div>
                     </div>
 
@@ -1064,12 +1787,12 @@
                         </div>
                     </div>
 
-                    <div class="panel-section" style="flex: 1;">
+                    <div class="panel-section">
                         <h3>System Prompt</h3>
-                        <textarea class="setting-textarea" id="systemPrompt" rows="3" placeholder="Enter system prompt..."></textarea>
+                        <textarea id="systemPrompt" class="system-prompt" rows="4" placeholder="Enter system prompt..."></textarea>
                     </div>
 
-                    <div class="panel-footer">
+                    <div class="panel-buttons">
                         <button class="panel-btn secondary" onclick="resetSettings()">Reset</button>
                         <button class="panel-btn primary" onclick="applySettings()">Apply</button>
                     </div>
@@ -1087,19 +1810,168 @@
     let welcomeVisible = true;
     let panelOpen = false;
     let currentSettings = null;
+    let loadSettingsState = null;
     let diagUpdateInterval = null;
+    let debugCount = 0;
+    let lastServerLogId = 0;
+    let useRag = false;
 
     const chatMessages = document.getElementById('chatMessages');
     const chatInput = document.getElementById('chatInput');
     const sendBtn = document.getElementById('sendBtn');
     const statusPill = document.getElementById('statusPill');
     const statusText = document.getElementById('statusText');
+    const debugLog = document.getElementById('debugLog');
+    const debugPanel = document.getElementById('debugPanel');
+    const debugToggle = document.getElementById('debugToggle');
 
     document.addEventListener('DOMContentLoaded', () => {
         chatInput.focus();
         loadSettings();
+        loadLoadSettings();
         startDiagnosticsPolling();
+        startDiagnosticsStream();
+        setInterval(fetchServerDebugLog, 2000);
+        syncRagUi();
+
+        if (debugToggle && debugPanel) {
+            debugToggle.addEventListener('click', () => {
+                debugPanel.classList.toggle('collapsed');
+            });
+        }
+
+        ['lsCpuOnly','lsRandomSeed','lsRopeBaseEnabled','lsRopeScaleEnabled','lsKCacheEnabled','lsVCacheEnabled'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('change', applyLoadDependencies);
+        });
     });
+
+    function logEvent(message) {
+        if (!debugLog) return;
+        const entry = document.createElement('div');
+        entry.className = 'debug-entry';
+        const now = new Date();
+        entry.innerHTML = `<time>[${now.toLocaleTimeString()}]</time>${message}`;
+        debugLog.prepend(entry);
+        debugCount++;
+
+        while (debugLog.children.length > 80) {
+            debugLog.removeChild(debugLog.lastChild);
+        }
+    }
+
+    function syncRagUi() {
+        const toggle = document.getElementById('ragToggle');
+        const toggleLabel = document.getElementById('ragToggleLabel');
+        const statusLabel = document.getElementById('ragStatusLabel');
+
+        if (toggle) {
+            toggle.classList.toggle('active', useRag);
+        }
+        if (toggleLabel) {
+            toggleLabel.textContent = useRag ? 'RAG On' : 'RAG Off';
+        }
+        if (statusLabel) {
+            statusLabel.textContent = useRag ? 'Enabled' : 'Disabled';
+        }
+    }
+
+    function toggleRag() {
+        useRag = !useRag;
+        syncRagUi();
+        logEvent(`RAG mode ${useRag ? 'enabled' : 'disabled'}.`);
+    }
+
+    async function ingestRag() {
+        const btn = document.getElementById('ragIngestBtn');
+        const panelBtn = document.getElementById('ragPanelIngestBtn');
+        if (btn) btn.disabled = true;
+        if (panelBtn) panelBtn.disabled = true;
+        addMessage('Rebuilding offline knowledge index...', 'system');
+        logEvent('Starting RAG ingest...');
+        try {
+            const res = await fetch('/Rag/Ingest', { method: 'POST' });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.ok === false) {
+                throw new Error(data.error || `Status ${res.status}`);
+            }
+            logEvent('RAG ingest complete.');
+            addMessage('Offline knowledge refreshed.', 'system');
+        } catch (err) {
+            logEvent(`RAG ingest failed: ${err.message}`);
+            addMessage('RAG ingest failed. See debug log.', 'system');
+        } finally {
+            if (btn) btn.disabled = false;
+            if (panelBtn) panelBtn.disabled = false;
+        }
+    }
+
+    function formatContentWarning() {
+        return 'Warning: response blocked (policy or inference error). See debug log for details.';
+    }
+
+    function stripStopSequences(text) {
+        let result = text ?? '';
+        for (const seq of stopSequences) {
+            while (result.endsWith(seq)) {
+                result = result.slice(0, result.length - seq.length);
+            }
+        }
+        return result;
+    }
+
+    function sanitizeAssistantText(text) {
+        if (!text) return '';
+        const stripped = stripStopSequences(text);
+        return stripped.trimEnd();
+    }
+
+    function formatServerTime(value) {
+        if (!value) return 'n/a';
+        const parsed = new Date(value);
+        return isNaN(parsed.getTime()) ? 'n/a' : parsed.toLocaleTimeString();
+    }
+
+    function startDiagnosticsStream() {
+        try {
+            const es = new EventSource('/Chat/StreamDiagnostics');
+            es.onmessage = (evt) => {
+                if (!evt.data) return;
+                try {
+                    const d = JSON.parse(evt.data);
+                    logEvent(`Diag: ${d.status} | gen=${d.generatedTokenCount} | t/s=${d.tokensPerSecond}`);
+                } catch {
+                    // ignore parse errors
+                }
+            };
+            es.onerror = () => {
+                logEvent('Diag stream error; retrying in 5s');
+                es.close();
+                setTimeout(startDiagnosticsStream, 5000);
+            };
+        } catch (e) {
+            logEvent('Diag stream failed: ' + e.message);
+        }
+    }
+
+    async function fetchServerDebugLog() {
+        try {
+            const res = await fetch('/Chat/GetDebugLog');
+            if (!res.ok) return;
+            const entries = await res.json();
+            if (!Array.isArray(entries)) return;
+
+            entries
+                .filter(e => e.id > lastServerLogId)
+                .forEach(e => {
+                    const ts = formatServerTime(e.timestamp);
+                    logEvent(`[srv:${e.source}] ${e.message} ${ts}`);
+                    lastServerLogId = Math.max(lastServerLogId, e.id);
+                });
+        } catch {
+            // ignore
+        }
+    }
 
     function autoResize(el) {
         el.style.height = 'auto';
@@ -1223,7 +2095,7 @@
                     const isSelected = c.tokenId === selectedTokenId;
                     const displayText = c.text.replace(/\n/g, '\\n').replace(/ /g, '\u00B7');
                     const probPercent = (c.probability * 100);
-                    const barWidth = Math.min(probPercent * 2, 100); // Scale for visibility
+                    const barWidth = Math.min(probPercent, 100);
 
                     return `<div class="candidate-row ${isSelected ? 'selected' : ''}">
                         <span class="candidate-rank">${i + 1}</span>
@@ -1245,6 +2117,9 @@
             const response = await fetch('/Chat/GetSettings');
             const data = await response.json();
             currentSettings = data;
+            stopSequences = Array.isArray(data.runtimeSettings?.stopSequences) && data.runtimeSettings.stopSequences.length > 0
+                ? data.runtimeSettings.stopSequences
+                : ["User:", "\nUser:", "Human:", "\nHuman:"];
 
             // Update model info
             const modelPath = data.modelSettings.modelPath || '';
@@ -1270,6 +2145,167 @@
             document.getElementById('systemPrompt').value = data.runtimeSettings.systemPrompt || '';
         } catch (error) {
             console.error('Error loading settings:', error);
+        }
+    }
+
+    async function loadLoadSettings() {
+        try {
+            const response = await fetch('/Settings/GetLlm');
+            if (!response.ok) throw new Error(`Status ${response.status}`);
+            const data = await response.json();
+            loadSettingsState = data;
+            renderLoadSettings(data);
+            updateModelInfoFromLoad(data);
+        } catch (error) {
+            console.error('Error loading load-settings:', error);
+            logEvent(`Error loading load-settings: ${error.message}`);
+        }
+    }
+
+    function updateModelInfoFromLoad(s) {
+        if (!s) return;
+        document.getElementById('contextSize').textContent = s.contextLength ?? '-';
+        document.getElementById('gpuLayers').textContent = s.gpuOffloadLayers ?? '-';
+    }
+
+    function renderLoadSettings(s) {
+        if (!s) return;
+        setLoadSlider('lsContextLength', 'lsContextValue', s.contextLength || 4096);
+        setLoadSlider('lsGpuLayers', 'lsGpuValue', s.gpuOffloadLayers || 0);
+        setLoadSlider('lsThreads', 'lsThreadsValue', s.cpuThreadPoolSize ?? -1);
+        setLoadSlider('lsBatch', 'lsBatchValue', s.evaluationBatchSize || 512);
+
+        setLoadCheckbox('lsCpuOnly', s.cpuOnly);
+        setLoadCheckbox('lsKvOffload', s.offloadKvCacheToGpu);
+        setLoadCheckbox('lsKeepInMemory', s.keepModelInMemory);
+        setLoadCheckbox('lsMmap', s.tryMmap);
+        setLoadCheckbox('lsMlock', s.useMlock);
+        setLoadCheckbox('lsFlash', s.flashAttention);
+        setLoadCheckbox('lsRandomSeed', s.randomSeed);
+
+        document.getElementById('lsSeed').value = s.seed ?? 0;
+
+        setLoadCheckbox('lsRopeBaseEnabled', s.ropeFrequencyBaseEnabled);
+        document.getElementById('lsRopeBase').value = s.ropeFrequencyBase ?? '';
+
+        setLoadCheckbox('lsRopeScaleEnabled', s.ropeFrequencyScaleEnabled);
+        document.getElementById('lsRopeScale').value = s.ropeFrequencyScale ?? '';
+
+        setLoadCheckbox('lsKCacheEnabled', s.kCacheQuantTypeEnabled);
+        document.getElementById('lsKCacheType').value = s.kCacheQuantType ?? '';
+        setLoadCheckbox('lsVCacheEnabled', s.vCacheQuantTypeEnabled);
+        document.getElementById('lsVCacheType').value = s.vCacheQuantType ?? '';
+
+        document.getElementById('lsDomain').value = s.overrideDomainType || 'No Override';
+
+        applyLoadDependencies();
+    }
+
+    function setLoadSlider(sliderId, valueId, value) {
+        const slider = document.getElementById(sliderId);
+        const valueEl = document.getElementById(valueId);
+        slider.value = value;
+        valueEl.textContent = value;
+    }
+
+    function setLoadCheckbox(id, val) {
+        const el = document.getElementById(id);
+        el.checked = !!val;
+    }
+
+    function updateLoadSlider(sliderId, valueId) {
+        const slider = document.getElementById(sliderId);
+        const valueEl = document.getElementById(valueId);
+        valueEl.textContent = slider.value;
+    }
+
+    function applyLoadDependencies() {
+        const cpuOnly = document.getElementById('lsCpuOnly').checked;
+        const randomSeed = document.getElementById('lsRandomSeed').checked;
+        const ropeBaseEnabled = document.getElementById('lsRopeBaseEnabled').checked;
+        const ropeScaleEnabled = document.getElementById('lsRopeScaleEnabled').checked;
+        const kCacheEnabled = document.getElementById('lsKCacheEnabled').checked;
+        const vCacheEnabled = document.getElementById('lsVCacheEnabled').checked;
+
+        const gpuControls = [document.getElementById('lsGpuLayers'), document.getElementById('lsKvOffload')];
+        gpuControls.forEach(c => c.disabled = cpuOnly);
+
+        const seedInput = document.getElementById('lsSeed');
+        seedInput.disabled = randomSeed;
+        seedInput.style.opacity = randomSeed ? '0.5' : '1';
+
+        document.getElementById('lsRopeBase').disabled = !ropeBaseEnabled;
+        document.getElementById('lsRopeScale').disabled = !ropeScaleEnabled;
+        document.getElementById('lsKCacheType').disabled = !kCacheEnabled;
+        document.getElementById('lsVCacheType').disabled = !vCacheEnabled;
+    }
+
+    function collectLoadSettings() {
+        const toInt = (id) => parseInt(document.getElementById(id).value, 10);
+        const toFloat = (id) => {
+            const v = parseFloat(document.getElementById(id).value);
+            return isNaN(v) ? null : v;
+        };
+        const getCheckbox = (id) => document.getElementById(id).checked;
+
+        const payload = {
+            contextLength: toInt('lsContextLength'),
+            gpuOffloadLayers: toInt('lsGpuLayers'),
+            cpuThreadPoolSize: toInt('lsThreads'),
+            evaluationBatchSize: toInt('lsBatch'),
+            cpuOnly: getCheckbox('lsCpuOnly'),
+            offloadKvCacheToGpu: getCheckbox('lsKvOffload'),
+            keepModelInMemory: getCheckbox('lsKeepInMemory'),
+            tryMmap: getCheckbox('lsMmap'),
+            useMlock: getCheckbox('lsMlock'),
+            flashAttention: getCheckbox('lsFlash'),
+            randomSeed: getCheckbox('lsRandomSeed'),
+            seed: toInt('lsSeed'),
+            ropeFrequencyBaseEnabled: getCheckbox('lsRopeBaseEnabled'),
+            ropeFrequencyBase: toFloat('lsRopeBase'),
+            ropeFrequencyScaleEnabled: getCheckbox('lsRopeScaleEnabled'),
+            ropeFrequencyScale: toFloat('lsRopeScale'),
+            kCacheQuantTypeEnabled: getCheckbox('lsKCacheEnabled'),
+            kCacheQuantType: document.getElementById('lsKCacheType').value,
+            vCacheQuantTypeEnabled: getCheckbox('lsVCacheEnabled'),
+            vCacheQuantType: document.getElementById('lsVCacheType').value,
+            overrideDomainType: document.getElementById('lsDomain').value
+        };
+
+        if (payload.cpuOnly) {
+            payload.gpuOffloadLayers = 0;
+            payload.offloadKvCacheToGpu = false;
+        }
+
+        return payload;
+    }
+
+    async function saveLoadSettings() {
+        const payload = collectLoadSettings();
+        applyLoadDependencies();
+
+        try {
+            const response = await fetch('/Settings/SaveLlm', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            if (!response.ok || !data.ok) {
+                addMessage('Load settings failed to save. Check debug log.', 'system');
+                logEvent(`Save load-settings error: ${JSON.stringify(data.errors || data)}`);
+                return;
+            }
+
+            loadSettingsState = data.settings;
+            renderLoadSettings(data.settings);
+            updateModelInfoFromLoad(data.settings);
+            addMessage(data.reloaded ? 'Load settings saved (engine reloaded).' : 'Load settings saved.', 'system');
+            logEvent(data.reloaded ? 'Engine reloaded after load-settings change.' : 'Load-settings saved.');
+        } catch (error) {
+            addMessage('Load settings failed to save. Check debug log.', 'system');
+            logEvent(`Save load-settings error: ${error.message}`);
         }
     }
 
@@ -1305,6 +2341,9 @@
             if (response.ok) {
                 const data = await response.json();
                 currentSettings.runtimeSettings = data.settings;
+                if (Array.isArray(data.settings?.stopSequences) && data.settings.stopSequences.length > 0) {
+                    stopSequences = data.settings.stopSequences;
+                }
                 addMessage('Settings applied.', 'system');
             }
         } catch (error) {
@@ -1365,6 +2404,7 @@
         const message = chatInput.value.trim();
         if (!message || isProcessing) return;
 
+        logEvent(`Send -> "${message}" (streaming=${isStreaming}, RAG=${useRag})`);
         isProcessing = true;
         sendBtn.disabled = true;
         chatInput.value = '';
@@ -1386,6 +2426,7 @@
             setStatus('', 'Ready');
         } catch (error) {
             console.error('Error:', error);
+            logEvent(`Error: ${error.message}`);
             hideTyping();
             addMessage('Error: ' + error.message, 'system');
             setStatus('error', 'Error');
@@ -1396,36 +2437,52 @@
         }
     }
 
+    let stopSequences = ["User:", "\nUser:", "Human:", "\nHuman:"];
+
     async function sendRegularMessage(message) {
+        logEvent(`Sending regular request... (RAG=${useRag})`);
         const response = await fetch('/Chat/Send', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ message, sessionId })
+            body: JSON.stringify({ message, sessionId, useRag })
         });
 
         hideTyping();
 
         if (!response.ok) {
             const err = await response.json();
-            throw new Error(err.error || 'Failed to send message');
+            const msg = err.error || 'Failed to send message';
+            logEvent(`Error (regular): ${msg}`);
+            throw new Error('An error occurred. Check debug log.');
         }
 
         const data = await response.json();
         sessionId = data.sessionId;
-        addMessage(data.response, 'assistant');
+        logEvent(`Regular response len=${(data.response || '').length}`);
+        addMessage(sanitizeAssistantText(data.response), 'assistant');
     }
 
     async function sendStreamingMessage(message) {
+        logEvent(`Opening stream (RAG=${useRag})...`);
         const response = await fetch(
-            `/Chat/SendStream?message=${encodeURIComponent(message)}&sessionId=${encodeURIComponent(sessionId)}`
+            `/Chat/SendStream?message=${encodeURIComponent(message)}&sessionId=${encodeURIComponent(sessionId)}&useRag=${useRag}`
         );
 
         hideTyping();
         const messageDiv = addMessage('', 'assistant');
 
+        if (!response.ok) {
+            const warning = formatContentWarning();
+            messageDiv.textContent = warning;
+            logEvent(`Stream failed (${response.status})`);
+            return;
+        }
+
         const reader = response.body.getReader();
         const decoder = new TextDecoder();
         let fullResponse = '';
+        let tokenCount = 0;
+        let streamHadError = false;
 
         while (true) {
             const { done, value } = await reader.read();
@@ -1443,18 +2500,44 @@
                         const parsed = JSON.parse(data);
                         if (parsed.token) {
                             fullResponse += parsed.token;
-                            messageDiv.textContent = fullResponse;
+                            messageDiv.textContent = sanitizeAssistantText(fullResponse);
                             chatMessages.scrollTop = chatMessages.scrollHeight;
+                            tokenCount++;
+                            if (tokenCount === 1 || tokenCount % 10 === 0) {
+                                logEvent(`Stream tokens received: ${tokenCount}`);
+                            }
                         }
                         if (parsed.error) {
-                            throw new Error(parsed.error);
+                            const warning = formatContentWarning();
+                            messageDiv.textContent = warning;
+                            logEvent(`Stream error: ${parsed.error}`);
+                            streamHadError = true;
+                            break;
                         }
                     } catch (e) {
                         if (data !== '[DONE]') console.warn('Parse error:', e);
                     }
                 }
             }
+
+            if (streamHadError) break;
         }
+
+        if (streamHadError) {
+            return;
+        }
+
+        fullResponse = sanitizeAssistantText(fullResponse);
+
+        if (fullResponse.length === 0) {
+            const warning = formatContentWarning();
+            messageDiv.textContent = warning;
+            logEvent('Stream ended with no content.');
+        } else {
+            messageDiv.textContent = fullResponse;
+        }
+
+        logEvent(`Stream complete, tokens=${tokenCount}, len=${fullResponse.length}`);
     }
 
     function clearChat() {
@@ -1481,5 +2564,492 @@
             sessionId = crypto.randomUUID();
         });
     }
+
+    // ============================================
+    // LLM VISUALIZATION - Neural Network Canvas
+    // Uses REAL metrics from actual inference
+    // ============================================
+
+    let nnAnimationFrame = null;
+    let nnIsGenerating = false;
+    let nnTokenCount = 0;
+    let nnNodes = [];
+    let nnConnections = [];
+    // REAL activations from actual inference data
+    let nnActivations = { embedding: 0.05, attention: 0.05, feedforward: 0.05, output: 0.05 };
+    let llmVizMinimized = false;
+    let vizEventSource = null;
+    let lastVizData = null;
+
+    // Connect to real-time visualization stream
+    function connectVisualizationStream() {
+        if (vizEventSource) {
+            vizEventSource.close();
+        }
+
+        vizEventSource = new EventSource('/Chat/StreamVisualization');
+
+        vizEventSource.onmessage = function(event) {
+            try {
+                const data = JSON.parse(event.data);
+                lastVizData = data;
+                updateVisualizationFromRealData(data);
+            } catch (e) {
+                console.warn('Viz parse error:', e);
+            }
+        };
+
+        vizEventSource.onerror = function(e) {
+            console.warn('Viz stream error, reconnecting in 2s...');
+            vizEventSource.close();
+            setTimeout(connectVisualizationStream, 2000);
+        };
+    }
+
+    // Update visualization from REAL inference data
+    function updateVisualizationFromRealData(data) {
+        nnIsGenerating = data.isActive;
+
+        // Use REAL layer activities derived from actual token probabilities and entropy
+        nnActivations.embedding = data.embeddingActivity || 0.05;
+        nnActivations.attention = data.attentionActivity || 0.05;
+        nnActivations.feedforward = data.feedForwardActivity || 0.05;
+        nnActivations.output = data.outputActivity || 0.05;
+
+        // Update processing indicator with real status
+        const indicator = document.getElementById('vizProcessing');
+        const text = document.getElementById('vizProcessingText');
+        if (indicator && text) {
+            if (data.isActive) {
+                indicator.classList.add('active');
+                const phaseNames = ['Idle', 'Loading', 'Prompt', 'Generating', 'Sampling', 'Done'];
+                const phase = phaseNames[data.phase] || 'Active';
+                text.textContent = `${phase} | ${data.tokensPerSecond?.toFixed(1) || 0} t/s | Conf: ${((data.confidence || 0) * 100).toFixed(0)}%`;
+            } else {
+                indicator.classList.remove('active');
+                text.textContent = data.generatedTokens > 0 ?
+                    `Complete (${data.generatedTokens} tokens)` : 'Idle';
+            }
+        }
+    }
+
+    function toggleLlmViz() {
+        llmVizMinimized = !llmVizMinimized;
+        const panel = document.getElementById('llmVizPanel');
+        if (llmVizMinimized) {
+            panel.style.height = '50px';
+            panel.style.overflow = 'hidden';
+        } else {
+            panel.style.height = 'calc(100vh - 24px)';
+            panel.style.overflow = 'hidden';
+        }
+    }
+
+    function initNeuralNetworkCanvas() {
+        const canvas = document.getElementById('nnCanvas');
+        if (!canvas) return;
+
+        const container = canvas.parentElement;
+        canvas.width = container.clientWidth;
+        canvas.height = container.clientHeight;
+
+        // Create neural network structure (simplified for visualization)
+        // Llama-2-7B has 32 layers, but we show a representative subset
+        const layers = [
+            { name: 'Input', nodes: 8, color: '#22c55e', type: 'embedding' },
+            { name: 'Embed', nodes: 12, color: '#22c55e', type: 'embedding' },
+            { name: 'Attn 1', nodes: 16, color: '#eab308', type: 'attention' },
+            { name: 'FFN 1', nodes: 14, color: '#3b82f6', type: 'feedforward' },
+            { name: 'Attn 2', nodes: 16, color: '#eab308', type: 'attention' },
+            { name: 'FFN 2', nodes: 14, color: '#3b82f6', type: 'feedforward' },
+            { name: 'Attn N', nodes: 16, color: '#eab308', type: 'attention' },
+            { name: 'FFN N', nodes: 14, color: '#3b82f6', type: 'feedforward' },
+            { name: 'Norm', nodes: 10, color: '#a855f7', type: 'normalization' },
+            { name: 'Output', nodes: 6, color: '#ef4444', type: 'output' }
+        ];
+
+        nnNodes = [];
+        nnConnections = [];
+
+        const layerSpacing = canvas.width / (layers.length + 1);
+
+        layers.forEach((layer, li) => {
+            const x = layerSpacing * (li + 1);
+            const nodeSpacing = canvas.height / (layer.nodes + 1);
+
+            for (let ni = 0; ni < layer.nodes; ni++) {
+                const y = nodeSpacing * (ni + 1);
+                nnNodes.push({
+                    x, y,
+                    layerIndex: li,
+                    nodeIndex: ni,
+                    color: layer.color,
+                    type: layer.type,
+                    activation: 0,
+                    targetActivation: 0
+                });
+            }
+        });
+
+        // Create connections between adjacent layers
+        for (let li = 0; li < layers.length - 1; li++) {
+            const currentLayerNodes = nnNodes.filter(n => n.layerIndex === li);
+            const nextLayerNodes = nnNodes.filter(n => n.layerIndex === li + 1);
+
+            // Connect every 2nd-3rd node for cleaner visualization
+            currentLayerNodes.forEach((from, fi) => {
+                nextLayerNodes.forEach((to, ti) => {
+                    if ((fi + ti) % 3 === 0) {
+                        nnConnections.push({
+                            from, to,
+                            activation: 0,
+                            targetActivation: 0
+                        });
+                    }
+                });
+            });
+        }
+
+        // Start animation loop
+        if (nnAnimationFrame) cancelAnimationFrame(nnAnimationFrame);
+        animateNeuralNetwork();
+
+        // Connect to real-time visualization stream for REAL data
+        connectVisualizationStream();
+    }
+
+    function animateNeuralNetwork() {
+        const canvas = document.getElementById('nnCanvas');
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Map REAL activity values to each layer type
+        const typeActivities = {
+            'embedding': nnActivations.embedding,
+            'attention': nnActivations.attention,
+            'feedforward': nnActivations.feedforward,
+            'normalization': (nnActivations.attention + nnActivations.feedforward) / 2,
+            'output': nnActivations.output
+        };
+
+        // Update node activations based on REAL data with subtle per-node variation
+        const time = Date.now() / 1000;
+        nnNodes.forEach(node => {
+            const baseActivity = typeActivities[node.type] || 0.05;
+            // Add subtle variation for visual interest, but keep it tied to REAL activity
+            const variation = nnIsGenerating ?
+                Math.sin(time * 2 + node.layerIndex * 0.5 + node.nodeIndex * 0.2) * 0.08 : 0;
+            node.targetActivation = Math.max(0.02, Math.min(1, baseActivity + variation));
+        });
+
+        nnConnections.forEach(conn => {
+            const avgActivation = (conn.from.activation + conn.to.activation) / 2;
+            conn.targetActivation = avgActivation;
+        });
+
+        // Smooth interpolation
+        nnNodes.forEach(node => {
+            node.activation += (node.targetActivation - node.activation) * 0.12;
+        });
+        nnConnections.forEach(conn => {
+            conn.activation += (conn.targetActivation - conn.activation) * 0.1;
+        });
+
+        // Draw connections
+        nnConnections.forEach(conn => {
+            const alpha = 0.08 + conn.activation * 0.5;
+            ctx.strokeStyle = `rgba(100, 150, 255, ${alpha})`;
+            ctx.lineWidth = 0.5 + conn.activation * 2;
+            ctx.beginPath();
+            ctx.moveTo(conn.from.x, conn.from.y);
+            ctx.lineTo(conn.to.x, conn.to.y);
+            ctx.stroke();
+        });
+
+        // Draw nodes
+        nnNodes.forEach(node => {
+            const baseRadius = 3;
+            const activationRadius = baseRadius + node.activation * 4;
+            const glowRadius = activationRadius + node.activation * 10;
+
+            // Glow effect for active nodes
+            if (node.activation > 0.15) {
+                const gradient = ctx.createRadialGradient(
+                    node.x, node.y, 0,
+                    node.x, node.y, glowRadius
+                );
+                const alpha = Math.floor(node.activation * 100).toString(16).padStart(2, '0');
+                gradient.addColorStop(0, node.color + alpha);
+                gradient.addColorStop(1, 'transparent');
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, glowRadius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Node circle
+            ctx.fillStyle = node.color;
+            ctx.globalAlpha = 0.25 + node.activation * 0.75;
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, activationRadius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        });
+
+        // Update activation bar UI with REAL values
+        updateActivationBars();
+
+        nnAnimationFrame = requestAnimationFrame(animateNeuralNetwork);
+    }
+
+    function updateActivationBars() {
+        // These now use REAL data from the server
+        const bars = [
+            { id: 'actEmbedding', value: nnActivations.embedding },
+            { id: 'actAttention', value: nnActivations.attention },
+            { id: 'actFeedforward', value: nnActivations.feedforward },
+            { id: 'actOutput', value: nnActivations.output }
+        ];
+
+        bars.forEach(bar => {
+            const el = document.getElementById(bar.id);
+            if (el) {
+                el.style.width = (bar.value * 100) + '%';
+            }
+        });
+    }
+
+    function setNNGenerating(isGen) {
+        // Note: This is now also updated via the real-time stream
+        nnIsGenerating = isGen;
+        const indicator = document.getElementById('vizProcessing');
+        const text = document.getElementById('vizProcessingText');
+
+        if (indicator && text) {
+            if (isGen) {
+                indicator.classList.add('active');
+                text.textContent = 'Starting...';
+            } else {
+                indicator.classList.remove('active');
+                text.textContent = 'Idle';
+            }
+        }
+    }
+
+    function addTokenToFlow(token) {
+        const container = document.getElementById('tokenFlowItems');
+        if (!container) return;
+
+        const tokenEl = document.createElement('span');
+        tokenEl.className = 'flow-token';
+        tokenEl.textContent = token.replace(/\n/g, '\\n').replace(/ /g, '\u00B7');
+        container.appendChild(tokenEl);
+
+        // Keep only last 50 tokens
+        while (container.children.length > 50) {
+            container.removeChild(container.firstChild);
+        }
+
+        // Scroll to end
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function clearTokenFlow() {
+        const container = document.getElementById('tokenFlowItems');
+        if (container) container.innerHTML = '';
+    }
+
+    // ============================================
+    // RAG DEBUG PANEL
+    // ============================================
+
+    let lastRagQuery = '';
+
+    function updateRagDebugPanel(data) {
+        if (!data) return;
+
+        const panel = document.getElementById('ragDebugPanel');
+        if (useRag) {
+            panel.classList.add('active');
+        }
+
+        document.getElementById('ragDocCount').textContent = data.documents || 0;
+        document.getElementById('ragChunkCount').textContent = data.chunksFound || 0;
+        document.getElementById('ragSearchTime').textContent = (data.searchTimeMs || 0) + 'ms';
+
+        const chunksContainer = document.getElementById('ragContextChunks');
+        if (data.chunks && data.chunks.length > 0) {
+            chunksContainer.innerHTML = data.chunks.map(chunk => `
+                <div class="rag-chunk">
+                    <div class="rag-chunk-header">
+                        <span class="rag-chunk-source">${chunk.sourceId} #${chunk.chunkIndex}</span>
+                        <span class="rag-chunk-score">${(chunk.score * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="rag-chunk-text">${escapeHtml(chunk.text.substring(0, 200))}${chunk.text.length > 200 ? '...' : ''}</div>
+                </div>
+            `).join('');
+        } else {
+            chunksContainer.innerHTML = '<div style="color: #6b7280; font-size: 0.75rem;">No relevant context found</div>';
+        }
+    }
+
+    async function fetchRagContext(query) {
+        if (!useRag || !query) return;
+
+        try {
+            const response = await fetch('/Rag/TestSearch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ query: query, topK: 5 })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                updateRagDebugPanel({
+                    documents: new Set(data.hits.map(h => h.sourceId)).size,
+                    chunksFound: data.hits.length,
+                    searchTimeMs: data.searchTimeMs,
+                    chunks: data.hits
+                });
+            }
+        } catch (err) {
+            console.error('RAG context fetch error:', err);
+        }
+    }
+
+    async function loadRagStats() {
+        try {
+            const response = await fetch('/Rag/Stats');
+            if (response.ok) {
+                const stats = await response.json();
+                document.getElementById('ragDocCount').textContent = stats.uniqueDocuments || 0;
+            }
+        } catch (err) {
+            console.error('RAG stats error:', err);
+        }
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+        initNeuralNetworkCanvas();
+        loadRagStats();
+
+        // Resize handler for canvas
+        window.addEventListener('resize', () => {
+            setTimeout(initNeuralNetworkCanvas, 100);
+        });
+    });
+
+    // Override sendMessage to integrate with visualization
+    const originalSendStreamingMessage = sendStreamingMessage;
+    sendStreamingMessage = async function(message) {
+        setNNGenerating(true);
+        clearTokenFlow();
+
+        if (useRag) {
+            document.getElementById('ragDebugPanel').classList.add('active');
+            fetchRagContext(message);
+        }
+
+        logEvent(`Opening stream (RAG=${useRag})...`);
+        const response = await fetch(
+            `/Chat/SendStream?message=${encodeURIComponent(message)}&sessionId=${encodeURIComponent(sessionId)}&useRag=${useRag}`
+        );
+
+        hideTyping();
+        const messageDiv = addMessage('', 'assistant');
+
+        if (!response.ok) {
+            const warning = formatContentWarning();
+            messageDiv.textContent = warning;
+            logEvent(`Stream failed (${response.status})`);
+            setNNGenerating(false);
+            return;
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let fullResponse = '';
+        let tokenCount = 0;
+        let streamHadError = false;
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value);
+            const lines = chunk.split('\n');
+
+            for (const line of lines) {
+                if (line.startsWith('data: ')) {
+                    const data = line.slice(6);
+                    if (data === '[DONE]') continue;
+
+                    try {
+                        const parsed = JSON.parse(data);
+                        if (parsed.token) {
+                            fullResponse += parsed.token;
+                            messageDiv.textContent = sanitizeAssistantText(fullResponse);
+                            chatMessages.scrollTop = chatMessages.scrollHeight;
+                            tokenCount++;
+
+                            // Add token to flow visualization
+                            addTokenToFlow(parsed.token);
+
+                            if (tokenCount === 1 || tokenCount % 10 === 0) {
+                                logEvent(`Stream tokens received: ${tokenCount}`);
+                            }
+                        }
+                        if (parsed.error) {
+                            const warning = formatContentWarning();
+                            messageDiv.textContent = warning;
+                            logEvent(`Stream error: ${parsed.error}`);
+                            streamHadError = true;
+                            break;
+                        }
+                    } catch (e) {
+                        if (data !== '[DONE]') console.warn('Parse error:', e);
+                    }
+                }
+            }
+
+            if (streamHadError) break;
+        }
+
+        setNNGenerating(false);
+
+        if (streamHadError) {
+            return;
+        }
+
+        fullResponse = sanitizeAssistantText(fullResponse);
+
+        if (fullResponse.length === 0) {
+            const warning = formatContentWarning();
+            messageDiv.textContent = warning;
+            logEvent('Stream ended with no content.');
+        } else {
+            messageDiv.textContent = fullResponse;
+        }
+
+        logEvent(`Stream complete, tokens=${tokenCount}, len=${fullResponse.length}`);
+    };
+
+    // Override RAG toggle to show/hide panel
+    const originalToggleRag = toggleRag;
+    toggleRag = function() {
+        originalToggleRag();
+        const panel = document.getElementById('ragDebugPanel');
+        if (useRag) {
+            panel.classList.add('active');
+            loadRagStats();
+        } else {
+            panel.classList.remove('active');
+        }
+    };
 </script>
 }
+
+

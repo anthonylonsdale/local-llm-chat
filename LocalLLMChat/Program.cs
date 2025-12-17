@@ -1,6 +1,8 @@
 using LocalLLMChat.Models;
 using LocalLLMChat.Services;
 using LocalLLMChat.Services.Plugins;
+using LocalLLMChat.Rag;
+using LocalLLMChat.Rag.DocumentLoaders;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,9 +15,26 @@ builder.Services.Configure<LlmSettings>(
 
 // Register core services
 builder.Services.AddSingleton<IDiagnosticsService, DiagnosticsService>();
+builder.Services.AddSingleton<IServerDebugLog, ServerDebugLog>();
+builder.Services.AddSingleton<ILlmSettingsStore, JsonLlmSettingsStore>();
 builder.Services.AddSingleton<ILlmService, LlamaSharpService>();
 builder.Services.AddSingleton<IRagService, RagPlaceholderService>();
 builder.Services.AddSingleton<IChatService, ChatService>();
+
+// Register RAG components (bind from appsettings.json "Rag" section)
+builder.Services.AddSingleton(sp =>
+{
+    var config = new RagConfig();
+    builder.Configuration.GetSection("Rag").Bind(config);
+    return config;
+});
+builder.Services.AddSingleton<TextChunker>();
+builder.Services.AddSingleton<GgufEmbeddingGenerator>();
+builder.Services.AddSingleton<SqliteVecStore>();
+builder.Services.AddSingleton<PromptBuilder>();
+builder.Services.AddSingleton<ITextDocumentLoader, TextFileLoader>();
+builder.Services.AddSingleton<ITextDocumentLoader, PdfLoader>();
+builder.Services.AddSingleton<RagPipeline>();
 
 // Register plugins
 builder.Services.AddSingleton<IChatPlugin, SystemPromptPlugin>();

@@ -4,27 +4,20 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LocalLLMChat.Controllers;
 
-public class ChatController : Controller
+public class ChatController(
+    IChatService chatService,
+    IRagService ragService,
+    ILlmService llmService,
+    IDiagnosticsService diagnosticsService,
+    IServerDebugLog debugLog,
+    ILogger<ChatController> logger) : Controller
 {
-    private readonly IChatService _chatService;
-    private readonly IRagService _ragService;
-    private readonly ILlmService _llmService;
-    private readonly IDiagnosticsService _diagnosticsService;
-    private readonly ILogger<ChatController> _logger;
-
-    public ChatController(
-        IChatService chatService,
-        IRagService ragService,
-        ILlmService llmService,
-        IDiagnosticsService diagnosticsService,
-        ILogger<ChatController> logger)
-    {
-        _chatService = chatService;
-        _ragService = ragService;
-        _llmService = llmService;
-        _diagnosticsService = diagnosticsService;
-        _logger = logger;
-    }
+    private readonly IChatService _chatService = chatService;
+    private readonly IRagService _ragService = ragService;
+    private readonly ILlmService _llmService = llmService;
+    private readonly IDiagnosticsService _diagnosticsService = diagnosticsService;
+    private readonly IServerDebugLog _debugLog = debugLog;
+    private readonly ILogger<ChatController> _logger = logger;
 
     public IActionResult Index()
     {
@@ -41,10 +34,12 @@ public class ChatController : Controller
             return BadRequest(new { error = "Message cannot be empty" });
         }
 
+        _debugLog.Add("api", $"Send message len={request.Message.Length}");
         var response = await _chatService.ProcessMessageAsync(request, cancellationToken);
 
         if (!response.Success)
         {
+            _debugLog.Add("api", $"Send error: {response.Error}");
             return StatusCode(500, new { error = response.Error });
         }
 
@@ -52,7 +47,7 @@ public class ChatController : Controller
     }
 
     [HttpGet]
-    public async Task SendStream([FromQuery] string message, [FromQuery] string? sessionId, CancellationToken cancellationToken)
+    public async Task SendStream([FromQuery] string message, [FromQuery] string? sessionId, [FromQuery] bool useRag, CancellationToken cancellationToken)
     {
         Response.ContentType = "text/event-stream";
         Response.Headers.Append("Cache-Control", "no-cache");
@@ -61,11 +56,13 @@ public class ChatController : Controller
         var request = new ChatRequest
         {
             Message = message,
-            SessionId = sessionId
+            SessionId = sessionId,
+            UseRag = useRag
         };
 
         try
         {
+            _debugLog.Add("api", $"SendStream start len={message?.Length ?? 0}");
             await foreach (var token in _chatService.ProcessMessageStreamingAsync(request, cancellationToken))
             {
                 await Response.WriteAsync($"data: {System.Text.Json.JsonSerializer.Serialize(new { token })}\n\n", cancellationToken);
@@ -81,6 +78,7 @@ public class ChatController : Controller
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error during streaming");
+            _debugLog.Add("api", $"SendStream error: {ex.Message}");
             await Response.WriteAsync($"data: {System.Text.Json.JsonSerializer.Serialize(new { error = ex.Message })}\n\n", cancellationToken);
         }
     }
@@ -107,6 +105,7 @@ public class ChatController : Controller
             return BadRequest(new { error = "Content cannot be empty" });
         }
 
+        _debugLog.Add("api", "AddDocument called");
         await _ragService.AddDocumentAsync(request.Content, request.Metadata, cancellationToken);
         return Ok(new { success = true });
     }
@@ -275,6 +274,86 @@ public class ChatController : Controller
         }
 
         _diagnosticsService.DiagnosticsUpdated += OnDiagnosticsUpdated;
+
+        try
+        {
+            // Keep connection open until cancelled
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected when client disconnects
+        }
+        finally
+        {
+            _diagnosticsService.DiagnosticsUpdated -= OnDiagnosticsUpdated;
+        }
+    }
+
+    [HttpGet]
+    public IActionResult GetDebugLog()
+    {
+        var entries = _debugLog.GetEntries()
+            .Select(e => new
+            {
+                id = e.Id,
+                timestamp = e.Timestamp,
+                source = e.Source,
+                message = e.Message
+            });
+
+        return Json(entries);
+    }
+
+    /// <summary>
+    /// Get current visualization data with REAL metrics from actual inference
+    /// </summary>
+    [HttpGet]
+    public IActionResult GetVisualizationData()
+    {
+        var packet = _diagnosticsService.GetVisualizationPacket();
+        return Json(packet);
+    }
+
+    /// <summary>
+    /// Stream visualization data in real-time for the neural network display
+    /// </summary>
+    [HttpGet]
+    public async Task StreamVisualization(CancellationToken cancellationToken)
+    {
+        Response.ContentType = "text/event-stream";
+        Response.Headers.Append("Cache-Control", "no-cache");
+        Response.Headers.Append("Connection", "keep-alive");
+
+        void OnDiagnosticsUpdated(object? sender, InferenceDiagnostics diagnostics)
+        {
+            try
+            {
+                var packet = _diagnosticsService.GetVisualizationPacket();
+                var json = System.Text.Json.JsonSerializer.Serialize(packet, new System.Text.Json.JsonSerializerOptions
+                {
+                    PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
+                });
+                Response.WriteAsync($"data: {json}\n\n", CancellationToken.None);
+                Response.Body.FlushAsync(CancellationToken.None);
+            }
+            catch { }
+        }
+
+        _diagnosticsService.DiagnosticsUpdated += OnDiagnosticsUpdated;
+
+        // Send initial state
+        try
+        {
+            var initialPacket = _diagnosticsService.GetVisualizationPacket();
+            var initialJson = System.Text.Json.JsonSerializer.Serialize(initialPacket, new System.Text.Json.JsonSerializerOptions
+            {
+                PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase
+            });
+            await Response.WriteAsync($"data: {initialJson}\n\n", cancellationToken);
+            await Response.Body.FlushAsync(cancellationToken);
+        }
+        catch { }
 
         try
         {

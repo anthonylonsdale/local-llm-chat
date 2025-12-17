@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LocalLLMChat")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ea35fec552888d6120971fa9e210d3421f58242e")]
 [assembly: System.Reflection.AssemblyProductAttribute("LocalLLMChat")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LocalLLMChat")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

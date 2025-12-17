@@ -56,6 +56,14 @@
             "LLamaSharp.Backend.Cpu": {
               "target": "Package",
               "version": "[0.25.0, )"
+            },
+            "Microsoft.SemanticKernel.Connectors.SqliteVec": {
+              "target": "Package",
+              "version": "[1.68.0-preview, )"
+            },
+            "PdfPig": {
+              "target": "Package",
+              "version": "[0.1.9-alpha001-patch1, )"
             }
           },
           "imports": [
