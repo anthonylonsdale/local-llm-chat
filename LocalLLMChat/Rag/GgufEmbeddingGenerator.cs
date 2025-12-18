@@ -8,18 +8,22 @@ namespace LocalLLMChat.Rag;
 /// </summary>
 public class GgufEmbeddingGenerator : IDisposable
 {
+    private const int EmbeddingContextSize = 512;   // stay within trained ctx to avoid ggml asserts
+    private const int EmbeddingBatchSize = 32;       // conservative batch for CPU
     private readonly RagConfig _config;
     private readonly ILogger<GgufEmbeddingGenerator> _logger;
+    private readonly IHostEnvironment _env;
     private readonly SemaphoreSlim _lock = new(1, 1);
 
     private LLamaWeights? _weights;
     private LLamaEmbedder? _embedder;
     private bool _disposed;
 
-    public GgufEmbeddingGenerator(RagConfig config, ILogger<GgufEmbeddingGenerator> logger)
+    public GgufEmbeddingGenerator(RagConfig config, ILogger<GgufEmbeddingGenerator> logger, IHostEnvironment env)
     {
         _config = config;
         _logger = logger;
+        _env = env;
     }
 
     public async Task<IReadOnlyList<float>> EmbedAsync(string text, CancellationToken cancellationToken = default)
@@ -36,6 +40,11 @@ public class GgufEmbeddingGenerator : IDisposable
             var embeddings = await _embedder!.GetEmbeddings(text.Trim(), cancellationToken);
             // GetEmbeddings returns IReadOnlyList<float[]>, take first result
             return embeddings.Count > 0 ? embeddings[0] : Array.Empty<float>();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Embedding failed");
+            return Array.Empty<float>();
         }
         finally
         {
@@ -72,6 +81,11 @@ public class GgufEmbeddingGenerator : IDisposable
 
             return results;
         }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Embedding batch failed");
+            return Array.Empty<IReadOnlyList<float>>();
+        }
         finally
         {
             _lock.Release();
@@ -92,7 +106,9 @@ public class GgufEmbeddingGenerator : IDisposable
 
         var modelParams = new ModelParams(modelPath)
         {
-            ContextSize = 2048,
+            ContextSize = EmbeddingContextSize,
+            BatchSize = EmbeddingBatchSize,
+            UBatchSize = EmbeddingBatchSize,  // Must match BatchSize for non-causal (embedding) models
             GpuLayerCount = 0,  // CPU only for embeddings
             Embeddings = true   // Enable embedding mode
         };
@@ -103,13 +119,13 @@ public class GgufEmbeddingGenerator : IDisposable
         _logger.LogInformation("Embedding model loaded successfully");
     }
 
-    private static string ResolvePath(string path)
+    private string ResolvePath(string path)
     {
         if (string.IsNullOrEmpty(path)) return path;
 
         if (path.StartsWith("~"))
         {
-            var root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            var root = _env.ContentRootPath.TrimEnd(Path.DirectorySeparatorChar);
             return Path.Combine(root, path.TrimStart('~', '/', '\\'));
         }
         return path;

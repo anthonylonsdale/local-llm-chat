@@ -15,7 +15,7 @@ public class ConversationHistoryPlugin : IChatPlugin
     /// <summary>
     /// Maximum number of previous messages to include in context
     /// </summary>
-    public int MaxHistoryMessages { get; set; } = 10;
+    public int MaxHistoryMessages { get; set; } = 6;
 
     public Task<PluginContext> ProcessBeforeInferenceAsync(PluginContext context, CancellationToken cancellationToken = default)
     {

@@ -1,6 +1,7 @@
 using LocalLLMChat.Rag;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
+using System.IO;
 
 namespace LocalLLMChat.Controllers;
 
@@ -12,19 +13,22 @@ public class RagController : Controller
     private readonly GgufEmbeddingGenerator _embedder;
     private readonly RagConfig _config;
     private readonly ILogger<RagController> _logger;
+    private readonly IHostEnvironment _env;
 
     public RagController(
         RagPipeline pipeline,
         SqliteVecStore store,
         GgufEmbeddingGenerator embedder,
         RagConfig config,
-        ILogger<RagController> logger)
+        ILogger<RagController> logger,
+        IHostEnvironment env)
     {
         _pipeline = pipeline;
         _store = store;
         _embedder = embedder;
         _config = config;
         _logger = logger;
+        _env = env;
     }
 
     [HttpGet("")]
@@ -51,6 +55,7 @@ public class RagController : Controller
             sw.Stop();
 
             var stats = await _store.GetStatsAsync(cancellationToken);
+            stats.DocumentsRootPath = ResolvePath(_config.DocumentsRootPath);
             return Ok(new {
                 ok = true,
                 message = $"Ingested {stats.TotalChunks} chunks from {stats.UniqueDocuments} documents",
@@ -86,6 +91,7 @@ public class RagController : Controller
         try
         {
             var stats = await _store.GetStatsAsync(cancellationToken);
+            stats.DocumentsRootPath = ResolvePath(_config.DocumentsRootPath);
             return Ok(stats);
         }
         catch (Exception ex)
@@ -135,8 +141,8 @@ public class RagController : Controller
             // Generate embedding for query
             var queryVector = await _embedder.EmbedAsync(request.Query, cancellationToken);
 
-            // Search
-            var results = await _store.SearchAsync(queryVector, request.TopK ?? _config.TopK, cancellationToken);
+            // Search with threshold filtering
+            var results = await _store.SearchAsync(queryVector, request.TopK ?? _config.TopK, _config.MinSimilarityThreshold, cancellationToken);
 
             sw.Stop();
 
@@ -145,7 +151,8 @@ public class RagController : Controller
                 SourceId = r.chunk.SourceId,
                 ChunkIndex = r.chunk.ChunkIndex,
                 Text = r.chunk.Text.Length > 500 ? r.chunk.Text[..500] + "..." : r.chunk.Text,
-                Score = r.score
+                Score = r.score,
+                DownloadUrl = Url.Action("Download", "Rag", new { sourceId = r.chunk.SourceId }, Request.Scheme)
             }).ToList();
 
             return Ok(new RagSearchResult
@@ -160,6 +167,85 @@ public class RagController : Controller
             _logger.LogError(ex, "Test search failed");
             return StatusCode(500, new { error = ex.Message });
         }
+    }
+
+    [HttpGet("Download/{sourceId}")]
+    public async Task<IActionResult> Download(string sourceId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            // URL decode the sourceId in case it contains special characters
+            sourceId = Uri.UnescapeDataString(sourceId);
+
+            // Try multiple paths to find the file
+            var possiblePaths = new List<string>();
+
+            // 1. Try the documents root path with sourceId
+            var root = ResolvePath(_config.DocumentsRootPath);
+            possiblePaths.Add(Path.Combine(root, sourceId));
+
+            // 2. Get the document info from store and try its SourcePath
+            var docs = await _store.GetDocumentsAsync(cancellationToken);
+            var doc = docs.FirstOrDefault(d => d.SourceId == sourceId);
+            if (doc != null)
+            {
+                possiblePaths.Add(doc.SourcePath);
+                // Also try resolving the SourcePath if it's relative
+                if (!Path.IsPathRooted(doc.SourcePath))
+                {
+                    possiblePaths.Add(Path.Combine(root, doc.SourcePath));
+                }
+            }
+
+            // Find the first path that exists
+            string? filePath = possiblePaths.FirstOrDefault(System.IO.File.Exists);
+
+            if (filePath == null)
+            {
+                _logger.LogWarning("Download: File not found. Tried paths: {Paths}", string.Join(", ", possiblePaths));
+                return NotFound(new { error = $"File not found for '{sourceId}'", triedPaths = possiblePaths });
+            }
+
+            var contentType = GetContentType(filePath);
+            var fileName = Path.GetFileName(filePath);
+            var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath, cancellationToken);
+
+            return File(fileBytes, contentType, fileName);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Download failed for {SourceId}", sourceId);
+            return StatusCode(500, new { error = ex.Message });
+        }
+    }
+
+    private static string GetContentType(string filePath)
+    {
+        var ext = Path.GetExtension(filePath).ToLowerInvariant();
+        return ext switch
+        {
+            ".pdf" => "application/pdf",
+            ".doc" => "application/msword",
+            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".txt" => "text/plain",
+            ".md" => "text/markdown",
+            ".json" => "application/json",
+            ".xml" => "application/xml",
+            ".html" => "text/html",
+            ".htm" => "text/html",
+            ".csv" => "text/csv",
+            _ => "application/octet-stream"
+        };
+    }
+
+    private string ResolvePath(string path)
+    {
+        if (path.StartsWith("~"))
+        {
+            var root = _env.ContentRootPath.TrimEnd(Path.DirectorySeparatorChar);
+            return Path.Combine(root, path.TrimStart('~', '/', '\\'));
+        }
+        return path;
     }
 }
 

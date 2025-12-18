@@ -13,4 +13,9 @@ public class RagConfig
     public int TopK { get; set; } = 5;
     public int MaxContextChars { get; set; } = 6000;
     public bool EnableCitations { get; set; } = true;
+    /// <summary>
+    /// Minimum cosine similarity score (0.0-1.0) for a document chunk to be considered relevant.
+    /// Documents below this threshold will not be returned in citations.
+    /// </summary>
+    public float MinSimilarityThreshold { get; set; } = 0.1f;
 }

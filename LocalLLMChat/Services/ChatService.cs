@@ -86,11 +86,15 @@ public class ChatService : IChatService
             if (request.UseRag)
             {
                 _debugLog.Add("chat", "RAG mode active (sync)");
-                var ragResult = await _ragPipeline.AskAsync(context.ProcessedPrompt, cancellationToken);
-                var sourcesText = ragResult.Sources.Any()
-                    ? "\n\nSources:\n" + string.Join("\n", ragResult.Sources.Select(s => $"{s.SourceId} #{s.ChunkIndex} (score {s.Score:F3})"))
-                    : string.Empty;
-                context.Response = ragResult.Answer + sourcesText;
+                // Use the original user message for RAG search, not the full processed prompt
+                var ragResult = await _ragPipeline.AskAsync(request.Message, cancellationToken);
+                context.Response = ragResult.Answer;
+                context.RagSources = ragResult.Sources.Select(s => new ChatRagSource
+                {
+                    SourceId = s.SourceId,
+                    ChunkIndex = s.ChunkIndex,
+                    Score = s.Score
+                }).ToList();
             }
             else
             {
@@ -108,7 +112,8 @@ public class ChatService : IChatService
             {
                 Response = context.Response,
                 SessionId = session.SessionId,
-                Success = true
+                Success = true,
+                Sources = context.RagSources
             };
         }
         catch (Exception ex)
@@ -154,11 +159,25 @@ public class ChatService : IChatService
         if (request.UseRag)
         {
             _debugLog.Add("chat", "RAG mode active (stream)");
-            var result = await _ragPipeline.AskAsync(context.ProcessedPrompt, cancellationToken);
-            var sourcesText = result.Sources.Any()
-                ? "\n\nSources:\n" + string.Join("\n", result.Sources.Select(s => $"{s.SourceId} #{s.ChunkIndex} (score {s.Score:F3})"))
-                : string.Empty;
-            yield return result.Answer + sourcesText;
+            // Use the original user message for RAG search, not the full processed prompt
+            var result = await _ragPipeline.AskAsync(request.Message, cancellationToken);
+
+            // Yield the answer first
+            yield return result.Answer;
+
+            // Then yield sources as a special JSON event for the frontend to parse
+            if (result.Sources.Any())
+            {
+                var sources = result.Sources.Select(s => new ChatRagSource
+                {
+                    SourceId = s.SourceId,
+                    ChunkIndex = s.ChunkIndex,
+                    Score = s.Score
+                }).ToList();
+                var jsonOptions = new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
+                var sourcesJson = System.Text.Json.JsonSerializer.Serialize(sources, jsonOptions);
+                yield return $"[RAG_SOURCES]{sourcesJson}";
+            }
             yield break;
         }
         else

@@ -18,11 +18,12 @@ public class PromptBuilder
         // Build context section
         var contextSection = new StringBuilder();
         var total = 0;
+        var maxChars = Math.Min(_config.MaxContextChars, 3000); // keep rag context compact to avoid ctx overflow
         foreach (var (chunk, score) in contexts)
         {
             var next = chunk.Text ?? string.Empty;
             var candidateLength = total + next.Length;
-            if (candidateLength > _config.MaxContextChars) break;
+            if (candidateLength > maxChars) break;
             total = candidateLength;
 
             contextSection.AppendLine($"[Source: {chunk.SourceId} #{chunk.ChunkIndex}]");

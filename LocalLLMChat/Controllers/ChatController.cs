@@ -43,6 +43,15 @@ public class ChatController(
             return StatusCode(500, new { error = response.Error });
         }
 
+        // Add download URLs to RAG sources
+        if (response.Sources != null)
+        {
+            foreach (var source in response.Sources)
+            {
+                source.DownloadUrl = Url.Action("Download", "Rag", new { sourceId = source.SourceId }, Request.Scheme);
+            }
+        }
+
         return Json(response);
     }
 
@@ -65,7 +74,27 @@ public class ChatController(
             _debugLog.Add("api", $"SendStream start len={message?.Length ?? 0}");
             await foreach (var token in _chatService.ProcessMessageStreamingAsync(request, cancellationToken))
             {
-                await Response.WriteAsync($"data: {System.Text.Json.JsonSerializer.Serialize(new { token })}\n\n", cancellationToken);
+                // Check if this is a RAG sources marker
+                if (token.StartsWith("[RAG_SOURCES]"))
+                {
+                    var sourcesJson = token.Substring("[RAG_SOURCES]".Length);
+                    var jsonOptions = new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase };
+                    var sources = System.Text.Json.JsonSerializer.Deserialize<List<Models.ChatRagSource>>(sourcesJson, jsonOptions);
+
+                    // Add download URLs to sources
+                    if (sources != null)
+                    {
+                        foreach (var source in sources)
+                        {
+                            source.DownloadUrl = Url.Action("Download", "Rag", new { sourceId = source.SourceId }, Request.Scheme);
+                        }
+                        await Response.WriteAsync($"data: {System.Text.Json.JsonSerializer.Serialize(new { sources = sources }, jsonOptions)}\n\n", cancellationToken);
+                    }
+                }
+                else
+                {
+                    await Response.WriteAsync($"data: {System.Text.Json.JsonSerializer.Serialize(new { token })}\n\n", cancellationToken);
+                }
                 await Response.Body.FlushAsync(cancellationToken);
             }
 

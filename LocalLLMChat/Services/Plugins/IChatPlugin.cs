@@ -48,4 +48,9 @@ public class PluginContext
     /// Flag to stop further plugin processing
     /// </summary>
     public bool StopProcessing { get; set; }
+
+    /// <summary>
+    /// RAG sources used for the response (when RAG mode is active)
+    /// </summary>
+    public List<ChatRagSource>? RagSources { get; set; }
 }

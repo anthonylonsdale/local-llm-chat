@@ -948,6 +948,33 @@
         margin-bottom: 8px;
     }
 
+    .rag-store-status {
+        background: rgba(255,255,255,0.05);
+        border-radius: 8px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .rag-store-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        color: #e5e7eb;
+    }
+
+    .rag-store-row .label {
+        color: #9ca3af;
+    }
+
+    .rag-store-row .value {
+        font-family: 'SF Mono', Monaco, monospace;
+        text-align: right;
+        word-break: break-all;
+    }
+
     .rag-chunk {
         background: rgba(220, 38, 38, 0.1);
         border-left: 3px solid #dc2626;
@@ -981,12 +1008,87 @@
         text-overflow: ellipsis;
     }
 
+    /* RAG Sources in Chat Messages */
+    .rag-sources-container {
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .rag-sources-header {
+        font-size: 0.75rem;
+        color: #9ca3af;
+        margin-bottom: 8px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .rag-source-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        background: rgba(220, 38, 38, 0.1);
+        border-left: 3px solid #dc2626;
+        border-radius: 0 6px 6px 0;
+        margin-bottom: 6px;
+        font-size: 0.8rem;
+    }
+
+    .rag-source-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .rag-source-name {
+        color: #f87171;
+        font-weight: 500;
+    }
+
+    .rag-source-score {
+        font-size: 0.7rem;
+        color: #22c55e;
+        font-family: monospace;
+    }
+
+    .rag-source-download {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 10px;
+        background: #dc2626;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 0.7rem;
+        font-weight: 500;
+        transition: background 0.2s;
+    }
+
+    .rag-source-download:hover {
+        background: #b91c1c;
+        color: white;
+    }
+
+    .rag-source-download svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    .rag-no-sources {
+        font-size: 0.75rem;
+        color: #6b7280;
+        font-style: italic;
+    }
+
     /* LLM Visualization Panel - Right Side */
     .llm-viz-panel {
         position: fixed;
         top: 12px;
         right: 12px;
-        width: 320px;
+        width: 360px;
         height: calc(100vh - 24px);
         background: rgba(15, 23, 42, 0.95);
         color: #f3f4f6;
@@ -999,6 +1101,11 @@
         box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
         border: 1px solid rgba(59, 130, 246, 0.3);
         overflow: hidden;
+        transition: width 0.2s ease, height 0.2s ease;
+    }
+
+    .llm-viz-panel.expanded {
+        width: 540px;
     }
 
     .llm-viz-header {
@@ -1016,6 +1123,18 @@
         color: #60a5fa;
     }
 
+    .llm-viz-subhead {
+        font-size: 0.7rem;
+        color: #9ca3af;
+        margin-top: 2px;
+    }
+
+    .llm-viz-controls {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+    }
+
     .llm-viz-toggle {
         background: rgba(255,255,255,0.1);
         border: none;
@@ -1025,6 +1144,20 @@
         height: 28px;
         cursor: pointer;
         font-size: 16px;
+    }
+
+    .llm-viz-toggle:hover {
+        background: rgba(255,255,255,0.2);
+        color: #dbeafe;
+    }
+
+    .llm-viz-note {
+        background: rgba(255,255,255,0.05);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 0.72rem;
+        color: #cbd5e1;
+        line-height: 1.4;
     }
 
     .llm-model-info {
@@ -1044,6 +1177,47 @@
         display: flex;
         gap: 12px;
         color: #9ca3af;
+    }
+
+    .llm-viz-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .llm-viz-metric {
+        background: rgba(255,255,255,0.04);
+        border-radius: 8px;
+        padding: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .llm-viz-metric .label {
+        font-size: 0.7rem;
+        color: #9ca3af;
+    }
+
+    .llm-viz-metric .value {
+        font-size: 0.95rem;
+        font-weight: 600;
+        font-family: 'SF Mono', Monaco, monospace;
+        color: #e5e7eb;
+    }
+
+    .llm-viz-progress {
+        height: 6px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 3px;
+        overflow: hidden;
+    }
+
+    .llm-viz-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #60a5fa, #38bdf8);
+        width: 0%;
+        transition: width 0.2s ease;
     }
 
     .nn-canvas-container {
@@ -1068,6 +1242,33 @@
         background: rgba(255,255,255,0.03);
         border-radius: 8px;
         font-size: 0.65rem;
+    }
+
+    .llm-key {
+        background: rgba(255,255,255,0.04);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.7rem;
+        color: #cbd5e1;
+    }
+
+    .llm-key-title {
+        font-weight: 600;
+        color: #fcd34d;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .llm-key-list {
+        padding-left: 14px;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
     }
 
     .legend-item {
@@ -1167,6 +1368,21 @@
         font-family: monospace;
         color: #93c5fd;
         animation: tokenFadeIn 0.3s ease;
+    }
+
+    .top-candidates {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        background: rgba(255,255,255,0.03);
+        border-radius: 8px;
+        padding: 8px;
+        font-size: 0.7rem;
+    }
+
+    .candidate-row.viz {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid rgba(255,255,255,0.08);
     }
 
     @@keyframes tokenFadeIn {
@@ -1274,8 +1490,34 @@
 <!-- RAG Debug Panel - Bottom Left -->
 <div class="rag-debug-panel" id="ragDebugPanel">
     <div class="rag-debug-header">
-        <h4>RAG Pipeline</h4>
+        <h4>RAG Vector Store</h4>
         <button class="llm-viz-toggle" onclick="document.getElementById('ragDebugPanel').classList.remove('active')">x</button>
+    </div>
+    <div class="rag-store-status">
+        <div class="rag-store-row">
+            <span class="label">Backend</span>
+            <span class="value">SQLite · GGUF embeddings</span>
+        </div>
+        <div class="rag-store-row">
+            <span class="label">Docs indexed</span>
+            <span class="value" id="ragStoreDocs">0</span>
+        </div>
+        <div class="rag-store-row">
+            <span class="label">Chunks</span>
+            <span class="value" id="ragStoreChunks">0</span>
+        </div>
+        <div class="rag-store-row">
+            <span class="label">DB size</span>
+            <span class="value" id="ragStoreSize">0</span>
+        </div>
+        <div class="rag-store-row">
+            <span class="label">Last ingest</span>
+            <span class="value" id="ragStoreIngest">n/a</span>
+        </div>
+        <div class="rag-store-row">
+            <span class="label">Docs path</span>
+            <span class="value" id="ragStoreRoot">n/a</span>
+        </div>
     </div>
     <div class="rag-stats-grid">
         <div class="rag-stat-item">
@@ -1306,8 +1548,18 @@
 <!-- LLM Visualization Panel - Right Side -->
 <div class="llm-viz-panel" id="llmVizPanel">
     <div class="llm-viz-header">
-        <h4>Neural Network Visualization</h4>
-        <button class="llm-viz-toggle" onclick="toggleLlmViz()">-</button>
+        <div>
+            <h4>Neural Network Visualization</h4>
+            <div class="llm-viz-subhead">Live activations derived from runtime telemetry</div>
+        </div>
+        <div class="llm-viz-controls">
+            <button class="llm-viz-toggle" id="vizSizeToggle" title="Expand/shrink panel" onclick="toggleVizSize()">⤢</button>
+            <button class="llm-viz-toggle" id="vizCollapseToggle" title="Collapse visualization" onclick="toggleLlmViz()">-</button>
+        </div>
+    </div>
+
+    <div class="llm-viz-note" id="vizNote">
+        Rendering real activation intensity from the running model. Diagram is condensed into layer groups; colors and bars map to live probabilities, entropy, and generation speed.
     </div>
 
     <div class="llm-model-info">
@@ -1322,6 +1574,51 @@
     <div class="processing-indicator" id="vizProcessing">
         <div class="processing-dot"></div>
         <span id="vizProcessingText">Idle</span>
+    </div>
+
+    <div class="llm-viz-grid" aria-live="polite">
+        <div class="llm-viz-metric">
+            <span class="label">Phase</span>
+            <span class="value" id="vizPhase">Idle</span>
+        </div>
+        <div class="llm-viz-metric">
+            <span class="label">Tokens/s</span>
+            <span class="value" id="vizTps">0.0</span>
+        </div>
+        <div class="llm-viz-metric">
+            <span class="label">Generated</span>
+            <span class="value" id="vizGenerated">0</span>
+        </div>
+        <div class="llm-viz-metric">
+            <span class="label">Context use</span>
+            <span class="value" id="vizContext">0%</span>
+            <div class="llm-viz-progress">
+                <div class="llm-viz-progress-fill" id="vizContextBar"></div>
+            </div>
+        </div>
+        <div class="llm-viz-metric">
+            <span class="label">Current token</span>
+            <span class="value" id="vizCurrentToken">-</span>
+        </div>
+        <div class="llm-viz-metric">
+            <span class="label">Confidence</span>
+            <span class="value" id="vizConfidence">0%</span>
+        </div>
+        <div class="llm-viz-metric">
+            <span class="label">Entropy</span>
+            <span class="value" id="vizEntropy">0.00</span>
+        </div>
+        <div class="llm-viz-metric">
+            <span class="label">Top-5 share</span>
+            <span class="value" id="vizTopShare">0%</span>
+        </div>
+    </div>
+
+    <div class="llm-key">
+        <div class="llm-key-title">Simplified but live</div>
+        <div class="llm-viz-note" style="background: transparent; padding: 0;">
+            Nodes are grouped to reflect embedding → attention/FFN blocks → output. Intensities and links are driven by real probabilities, entropy, and speed—no simulated steps.
+        </div>
     </div>
 
     <div class="nn-canvas-container">
@@ -1364,6 +1661,11 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <div class="top-candidates">
+        <h5 style="margin: 0; text-transform: uppercase; color: #9ca3af; font-size: 0.65rem;">Top candidates</h5>
+        <div id="vizTopCandidates" class="candidates-list"></div>
     </div>
 
     <div class="token-flow">
@@ -1895,8 +2197,9 @@
             if (!res.ok || data.ok === false) {
                 throw new Error(data.error || `Status ${res.status}`);
             }
-            logEvent('RAG ingest complete.');
-            addMessage('Offline knowledge refreshed.', 'system');
+            logEvent(`RAG ingest complete: ${data.stats?.uniqueDocuments || 0} docs / ${data.stats?.totalChunks || 0} chunks in ${data.elapsedMs || 0}ms`);
+            addMessage(`Offline knowledge refreshed (${data.stats?.uniqueDocuments || 0} docs / ${data.stats?.totalChunks || 0} chunks).`, 'system');
+            loadRagStats();
         } catch (err) {
             logEvent(`RAG ingest failed: ${err.message}`);
             addMessage('RAG ingest failed. See debug log.', 'system');
@@ -2385,6 +2688,58 @@
         return messageDiv;
     }
 
+    function renderRagSources(sources, messageDiv) {
+        if (!sources || sources.length === 0) return;
+
+        const container = document.createElement('div');
+        container.className = 'rag-sources-container';
+
+        const header = document.createElement('div');
+        header.className = 'rag-sources-header';
+        header.textContent = sources.length === 1 ? 'Most Relevant Document' : `Referenced Documents (${sources.length})`;
+        container.appendChild(header);
+
+        sources.forEach(source => {
+            const item = document.createElement('div');
+            item.className = 'rag-source-item';
+
+            const info = document.createElement('div');
+            info.className = 'rag-source-info';
+
+            const name = document.createElement('span');
+            name.className = 'rag-source-name';
+            name.textContent = `${source.sourceId} (Chunk #${source.chunkIndex})`;
+            info.appendChild(name);
+
+            const score = document.createElement('span');
+            score.className = 'rag-source-score';
+            const similarity = (source.score * 100).toFixed(1);
+            score.textContent = `Similarity: ${similarity}%`;
+            info.appendChild(score);
+
+            item.appendChild(info);
+
+            if (source.downloadUrl) {
+                const link = document.createElement('a');
+                link.className = 'rag-source-download';
+                link.href = source.downloadUrl;
+                link.target = '_blank';
+                link.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                    Download
+                `;
+                item.appendChild(link);
+            }
+
+            container.appendChild(item);
+        });
+
+        messageDiv.appendChild(container);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
     function showTyping() {
         hideWelcome();
         const typing = document.createElement('div');
@@ -2459,7 +2814,13 @@
         const data = await response.json();
         sessionId = data.sessionId;
         logEvent(`Regular response len=${(data.response || '').length}`);
-        addMessage(sanitizeAssistantText(data.response), 'assistant');
+        const messageDiv = addMessage(sanitizeAssistantText(data.response), 'assistant');
+
+        // Render RAG sources if present
+        if (data.sources && data.sources.length > 0) {
+            logEvent(`RAG sources: ${data.sources.length} documents`);
+            renderRagSources(data.sources, messageDiv);
+        }
     }
 
     async function sendStreamingMessage(message) {
@@ -2580,6 +2941,35 @@
     let llmVizMinimized = false;
     let vizEventSource = null;
     let lastVizData = null;
+    const vizPhaseNames = ['Idle', 'Loading model', 'Processing prompt', 'Generating', 'Sampling', 'Complete'];
+
+    function formatTokenForViz(token) {
+        if (!token) return '(none)';
+        return token.replace(/\n/g, '\\n').replace(/\t/g, '\\t').replace(/ /g, '\u00B7');
+    }
+
+    function renderTopCandidates(candidates) {
+        const container = document.getElementById('vizTopCandidates');
+        if (!container) return;
+        if (!Array.isArray(candidates) || candidates.length === 0) {
+            container.innerHTML = '<div style="color: #6b7280;">Waiting for tokens...</div>';
+            return;
+        }
+
+        container.innerHTML = '';
+        candidates.forEach((c, idx) => {
+            const row = document.createElement('div');
+            row.className = 'candidate-row viz';
+            const width = Math.min(100, (c.probability || 0) * 100);
+            row.innerHTML = `
+                <div class="candidate-rank">${idx + 1}</div>
+                <div class="candidate-token">${formatTokenForViz(c.text)}</div>
+                <div class="candidate-prob-bar"><div class="candidate-prob-fill" style="width:${width.toFixed(1)}%"></div></div>
+                <div class="candidate-prob">${width.toFixed(2)}%</div>
+            `;
+            container.appendChild(row);
+        });
+    }
 
     // Connect to real-time visualization stream
     function connectVisualizationStream() {
@@ -2616,15 +3006,41 @@
         nnActivations.feedforward = data.feedForwardActivity || 0.05;
         nnActivations.output = data.outputActivity || 0.05;
 
+        const phase = vizPhaseNames[data.phase] || 'Active';
+        const tps = data.tokensPerSecond || 0;
+        const confidencePct = ((data.confidence || 0) * 100);
+        const contextPct = Math.max(0, Math.min(100, data.contextUtilization || 0));
+        const entropyVal = data.currentEntropy ?? 0;
+
+        const phaseEl = document.getElementById('vizPhase');
+        if (phaseEl) phaseEl.textContent = phase;
+        const tpsEl = document.getElementById('vizTps');
+        if (tpsEl) tpsEl.textContent = tps.toFixed(2);
+        const genEl = document.getElementById('vizGenerated');
+        if (genEl) genEl.textContent = data.generatedTokens || 0;
+        const ctxEl = document.getElementById('vizContext');
+        if (ctxEl) ctxEl.textContent = contextPct.toFixed(1) + '%';
+        const ctxBar = document.getElementById('vizContextBar');
+        if (ctxBar) ctxBar.style.width = contextPct + '%';
+        const tokenEl = document.getElementById('vizCurrentToken');
+        if (tokenEl) tokenEl.textContent = data.currentToken ? formatTokenForViz(data.currentToken) : '-';
+        const confEl = document.getElementById('vizConfidence');
+        if (confEl) confEl.textContent = confidencePct.toFixed(1) + '%';
+        const entropyEl = document.getElementById('vizEntropy');
+        if (entropyEl) entropyEl.textContent = entropyVal.toFixed(3);
+
+        const topShare = (data.topCandidates || []).reduce((sum, c) => sum + (c.probability || 0), 0);
+        const topShareEl = document.getElementById('vizTopShare');
+        if (topShareEl) topShareEl.textContent = (topShare * 100).toFixed(1) + '%';
+        renderTopCandidates(data.topCandidates);
+
         // Update processing indicator with real status
         const indicator = document.getElementById('vizProcessing');
         const text = document.getElementById('vizProcessingText');
         if (indicator && text) {
             if (data.isActive) {
                 indicator.classList.add('active');
-                const phaseNames = ['Idle', 'Loading', 'Prompt', 'Generating', 'Sampling', 'Done'];
-                const phase = phaseNames[data.phase] || 'Active';
-                text.textContent = `${phase} | ${data.tokensPerSecond?.toFixed(1) || 0} t/s | Conf: ${((data.confidence || 0) * 100).toFixed(0)}%`;
+                text.textContent = `${phase} | ${tps.toFixed(1)} t/s | Conf: ${confidencePct.toFixed(0)}%`;
             } else {
                 indicator.classList.remove('active');
                 text.textContent = data.generatedTokens > 0 ?
@@ -2636,13 +3052,27 @@
     function toggleLlmViz() {
         llmVizMinimized = !llmVizMinimized;
         const panel = document.getElementById('llmVizPanel');
+        const collapseBtn = document.getElementById('vizCollapseToggle');
         if (llmVizMinimized) {
             panel.style.height = '50px';
             panel.style.overflow = 'hidden';
+            if (collapseBtn) collapseBtn.textContent = '+';
         } else {
             panel.style.height = 'calc(100vh - 24px)';
             panel.style.overflow = 'hidden';
+            if (collapseBtn) collapseBtn.textContent = '-';
         }
+    }
+
+    function toggleVizSize() {
+        const panel = document.getElementById('llmVizPanel');
+        const btn = document.getElementById('vizSizeToggle');
+        const expanded = panel.classList.toggle('expanded');
+        if (btn) {
+            btn.textContent = expanded ? '<>' : '[]';
+            btn.title = expanded ? 'Shrink visualization' : 'Expand visualization';
+        }
+        setTimeout(initNeuralNetworkCanvas, 120);
     }
 
     function initNeuralNetworkCanvas() {
@@ -2738,9 +3168,10 @@
         const time = Date.now() / 1000;
         nnNodes.forEach(node => {
             const baseActivity = typeActivities[node.type] || 0.05;
-            // Add subtle variation for visual interest, but keep it tied to REAL activity
+            // Tie variation to actual activity so pulses reflect live intensity
+            const variationMagnitude = Math.min(0.05, baseActivity * 0.5);
             const variation = nnIsGenerating ?
-                Math.sin(time * 2 + node.layerIndex * 0.5 + node.nodeIndex * 0.2) * 0.08 : 0;
+                Math.sin(time * 2 + node.layerIndex * 0.5 + node.nodeIndex * 0.2) * variationMagnitude : 0;
             node.targetActivation = Math.max(0.02, Math.min(1, baseActivity + variation));
         });
 
@@ -2816,7 +3247,8 @@
         bars.forEach(bar => {
             const el = document.getElementById(bar.id);
             if (el) {
-                el.style.width = (bar.value * 100) + '%';
+                const pct = Math.max(0, Math.min(100, bar.value * 100));
+                el.style.width = pct + '%';
             }
         });
     }
@@ -2924,7 +3356,40 @@
             const response = await fetch('/Rag/Stats');
             if (response.ok) {
                 const stats = await response.json();
-                document.getElementById('ragDocCount').textContent = stats.uniqueDocuments || 0;
+                const docs = stats.uniqueDocuments || 0;
+                const chunks = stats.totalChunks || 0;
+                const size = stats.databaseSize || '0 B';
+                const last = stats.lastIngestedDisplay || 'n/a';
+                const root = stats.documentsRootPath || 'n/a';
+
+                const ragPanel = document.getElementById('ragDebugPanel');
+                if (ragPanel && docs > 0) {
+                    ragPanel.classList.add('active');
+                }
+
+                const docEls = [
+                    document.getElementById('ragDocCount'),
+                    document.getElementById('ragStoreDocs')
+                ];
+                docEls.forEach(el => { if (el) el.textContent = docs; });
+
+                const chunkEls = [
+                    document.getElementById('ragChunkCount'),
+                    document.getElementById('ragStoreChunks')
+                ];
+                chunkEls.forEach(el => { if (el) el.textContent = chunks; });
+
+                const sizeEl = document.getElementById('ragStoreSize');
+                if (sizeEl) sizeEl.textContent = size;
+
+                const ingestEl = document.getElementById('ragStoreIngest');
+                if (ingestEl) ingestEl.textContent = last;
+
+                const rootEl = document.getElementById('ragStoreRoot');
+                if (rootEl) {
+                    const shortRoot = root.replace(/^.*App_Data[\\/]/i, 'App_Data/');
+                    rootEl.textContent = shortRoot || root;
+                }
             }
         } catch (err) {
             console.error('RAG stats error:', err);
@@ -2935,6 +3400,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         initNeuralNetworkCanvas();
         loadRagStats();
+        renderTopCandidates([]);
 
         // Resize handler for canvas
         window.addEventListener('resize', () => {
@@ -2974,6 +3440,7 @@
         let fullResponse = '';
         let tokenCount = 0;
         let streamHadError = false;
+        let ragSources = null;
 
         while (true) {
             const { done, value } = await reader.read();
@@ -3001,6 +3468,11 @@
                             if (tokenCount === 1 || tokenCount % 10 === 0) {
                                 logEvent(`Stream tokens received: ${tokenCount}`);
                             }
+                        }
+                        // Handle RAG sources event
+                        if (parsed.sources) {
+                            ragSources = parsed.sources;
+                            logEvent(`RAG sources received: ${ragSources.length} documents`);
                         }
                         if (parsed.error) {
                             const warning = formatContentWarning();
@@ -3034,6 +3506,11 @@
             messageDiv.textContent = fullResponse;
         }
 
+        // Render RAG sources if we received any
+        if (ragSources && ragSources.length > 0) {
+            renderRagSources(ragSources, messageDiv);
+        }
+
         logEvent(`Stream complete, tokens=${tokenCount}, len=${fullResponse.length}`);
     };
 
@@ -3051,5 +3528,3 @@
     };
 </script>
 }
-
-

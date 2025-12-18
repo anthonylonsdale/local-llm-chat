@@ -6,10 +6,12 @@ namespace LocalLLMChat.Rag;
 public class SqliteVecStore
 {
     private readonly string _dbPath;
+    private readonly IHostEnvironment _env;
     private const string TableName = "rag_chunks";
 
-    public SqliteVecStore(RagConfig config)
+    public SqliteVecStore(RagConfig config, IHostEnvironment env)
     {
+        _env = env;
         _dbPath = ResolvePath(config.SqliteDbPath);
         var dir = Path.GetDirectoryName(_dbPath);
         if (!string.IsNullOrEmpty(dir))
@@ -77,21 +79,37 @@ ON CONFLICT(id) DO UPDATE SET
         await tx.CommitAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<(DocumentChunk chunk, float score)>> SearchAsync(IReadOnlyList<float> queryVector, int topK, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<(DocumentChunk chunk, float score)>> SearchAsync(IReadOnlyList<float> queryVector, int topK, float minScore = 0f, CancellationToken cancellationToken = default)
     {
         await using var conn = CreateConnection();
         await conn.OpenAsync(cancellationToken);
+
+        // Debug: log query vector info
+        Console.WriteLine($"[RAG DEBUG] Query vector dimension: {queryVector.Count}, first 3 values: {string.Join(", ", queryVector.Take(3).Select(v => v.ToString("F4")))}");
 
         var cmd = conn.CreateCommand();
         cmd.CommandText = $@"SELECT id, sourceId, sourcePath, chunkIndex, text, ingestedAt, embedding FROM {TableName};";
 
         var results = new List<(DocumentChunk chunk, float score)>();
         await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
+        var debugCount = 0;
         while (await reader.ReadAsync(cancellationToken))
         {
             var embJson = reader.GetString(6);
             var emb = JsonSerializer.Deserialize<List<float>>(embJson) ?? new List<float>();
+
+            // Debug: log first few stored embeddings
+            if (debugCount < 2)
+            {
+                Console.WriteLine($"[RAG DEBUG] Stored embedding for '{reader.GetString(1)}' dimension: {emb.Count}, first 3 values: {string.Join(", ", emb.Take(3).Select(v => v.ToString("F4")))}");
+                debugCount++;
+            }
+
             var score = CosineSimilarity(queryVector, emb);
+
+            // Skip results below the minimum similarity threshold
+            if (score < minScore)
+                continue;
 
             var chunk = new DocumentChunk
             {
@@ -128,11 +146,24 @@ ON CONFLICT(id) DO UPDATE SET
         cmd.CommandText = $"SELECT COUNT(DISTINCT sourceId) FROM {TableName};";
         stats.UniqueDocuments = Convert.ToInt32(await cmd.ExecuteScalarAsync(cancellationToken) ?? 0);
 
+        // Last ingest
+        cmd = conn.CreateCommand();
+        cmd.CommandText = $"SELECT MAX(ingestedAt) FROM {TableName};";
+        var last = await cmd.ExecuteScalarAsync(cancellationToken) as string;
+        if (!string.IsNullOrWhiteSpace(last))
+        {
+            if (DateTimeOffset.TryParse(last, out var dto))
+            {
+                stats.LastIngestedAt = dto;
+            }
+        }
+
         // Database file size
         if (File.Exists(_dbPath))
         {
             stats.DatabaseSizeBytes = new FileInfo(_dbPath).Length;
         }
+        stats.DatabasePath = _dbPath;
 
         return stats;
     }
@@ -222,11 +253,11 @@ ON CONFLICT(id) DO UPDATE SET
         return new SqliteConnection($"Data Source={_dbPath};");
     }
 
-    private static string ResolvePath(string path)
+    private string ResolvePath(string path)
     {
         if (path.StartsWith("~"))
         {
-            var root = AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+            var root = _env.ContentRootPath.TrimEnd(Path.DirectorySeparatorChar);
             return Path.Combine(root, path.TrimStart('~', '/', '\\'));
         }
         return path;

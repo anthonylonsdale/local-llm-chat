@@ -18,7 +18,7 @@ builder.Services.AddSingleton<IDiagnosticsService, DiagnosticsService>();
 builder.Services.AddSingleton<IServerDebugLog, ServerDebugLog>();
 builder.Services.AddSingleton<ILlmSettingsStore, JsonLlmSettingsStore>();
 builder.Services.AddSingleton<ILlmService, LlamaSharpService>();
-builder.Services.AddSingleton<IRagService, RagPlaceholderService>();
+builder.Services.AddSingleton<IRagService, RagVectorService>();
 builder.Services.AddSingleton<IChatService, ChatService>();
 
 // Register RAG components (bind from appsettings.json "Rag" section)
@@ -35,6 +35,7 @@ builder.Services.AddSingleton<PromptBuilder>();
 builder.Services.AddSingleton<ITextDocumentLoader, TextFileLoader>();
 builder.Services.AddSingleton<ITextDocumentLoader, PdfLoader>();
 builder.Services.AddSingleton<RagPipeline>();
+builder.Services.AddHostedService<RagWarmupHostedService>();
 
 // Register plugins
 builder.Services.AddSingleton<IChatPlugin, SystemPromptPlugin>();

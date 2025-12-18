@@ -6,6 +6,10 @@ public class RagStoreStats
     public int UniqueDocuments { get; set; }
     public long DatabaseSizeBytes { get; set; }
     public string DatabaseSize => FormatSize(DatabaseSizeBytes);
+    public DateTimeOffset? LastIngestedAt { get; set; }
+    public string LastIngestedDisplay => LastIngestedAt?.ToLocalTime().ToString("g") ?? "n/a";
+    public string? DatabasePath { get; set; }
+    public string? DocumentsRootPath { get; set; }
 
     private static string FormatSize(long bytes)
     {
@@ -44,4 +48,6 @@ public class RagSearchHit
     public int ChunkIndex { get; set; }
     public string Text { get; set; } = string.Empty;
     public float Score { get; set; }
+    public string? DownloadUrl { get; set; }
+    public float SimilarityPercent => Score * 100f;
 }

@@ -20,6 +20,19 @@ public class ChatResponse
     public string SessionId { get; set; } = string.Empty;
     public bool Success { get; set; }
     public string? Error { get; set; }
+    /// <summary>
+    /// RAG sources that were used to generate the response (when UseRag is true)
+    /// </summary>
+    public List<ChatRagSource>? Sources { get; set; }
+}
+
+public class ChatRagSource
+{
+    public string SourceId { get; set; } = string.Empty;
+    public int ChunkIndex { get; set; }
+    public float Score { get; set; }
+    public float SimilarityPercent => Score * 100f;
+    public string? DownloadUrl { get; set; }
 }
 
 public class ChatSession

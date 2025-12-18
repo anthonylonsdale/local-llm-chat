@@ -1,7 +1,7 @@
 {
   "ModelPath": "C:/Users/alons/.lmstudio/models/TheBloke/Llama-2-7B-Chat-GGUF/llama-2-7b-chat.Q4_K_S.gguf",
   "CpuOnly": true,
-  "ContextLength": 1024,
+  "ContextLength": 7168,
   "GpuOffloadLayers": 0,
   "CpuThreadPoolSize": -1,
   "EvaluationBatchSize": 512,

@@ -250,17 +250,19 @@ public class LlamaSharpService : ILlmService, IDisposable
         }
 
         var modelParams = BuildModelParams(settings);
+        var safeBatch = settings.CpuOnly ? Math.Min(32, settings.EvaluationBatchSize) : Math.Min(128, settings.EvaluationBatchSize);
 
         _logger.LogInformation("Loading model from {ModelPath}", settings.ModelPath);
         _logger.LogInformation("Model params: Context={ContextLength}, GpuLayers={GpuLayers}, Batch={Batch}, Threads={Threads}, FlashAttn={FlashAttn}, mmap={Mmap}, mlock={Mlock}, kvOffload={KvOffload}",
             settings.ContextLength,
             settings.CpuOnly ? 0 : settings.GpuOffloadLayers,
-            settings.EvaluationBatchSize,
+            safeBatch,
             settings.CpuThreadPoolSize > 0 ? settings.CpuThreadPoolSize : -1,
-            settings.FlashAttention,
+            settings.FlashAttention && !settings.CpuOnly,
             settings.TryMmap,
             settings.UseMlock,
             settings.OffloadKvCacheToGpu && !settings.CpuOnly);
+        _debugLog.Add("llm", $"Chat model loading: path={settings.ModelPath}, ctx={settings.ContextLength}, embeddings=false, batch={safeBatch}");
         _debugLog.Add("llm", $"Loading model from {settings.ModelPath}");
 
         try
@@ -292,17 +294,32 @@ public class LlamaSharpService : ILlmService, IDisposable
     {
         var modelParams = new ModelParams(settings.ModelPath);
 
-        SetIntegralProperty(modelParams, "ContextSize", (uint)Math.Max(settings.ContextLength, 1));
-        SetIntegralProperty(modelParams, "GpuLayerCount", settings.CpuOnly ? 0 : settings.GpuOffloadLayers);
-        SetIntegralProperty(modelParams, "BatchSize", (uint)Math.Max(settings.EvaluationBatchSize, 1));
+        // Keep batch very conservative on CPU to avoid GGML asserts
+        var safeBatch = settings.CpuOnly ? Math.Min(32, settings.EvaluationBatchSize) : Math.Min(128, settings.EvaluationBatchSize);
+
+        // Directly assign known properties (reflection fallback below)
+        modelParams.ContextSize = (uint)Math.Max(settings.ContextLength, 1);
+        modelParams.GpuLayerCount = settings.CpuOnly ? 0 : settings.GpuOffloadLayers;
+        modelParams.BatchSize = (uint)Math.Max(safeBatch, 1);
+        modelParams.Embeddings = false;
+        var flashAttn = settings.FlashAttention && !settings.CpuOnly;
+        modelParams.FlashAttention = flashAttn;
 
         var threadValue = settings.CpuThreadPoolSize > 0 ? settings.CpuThreadPoolSize : (int?)null;
-        SetPropertyIfExists(modelParams, "Threads", threadValue);
-        SetPropertyIfExists(modelParams, "BatchThreads", threadValue);
+        modelParams.Threads = threadValue;
+        modelParams.BatchThreads = threadValue;
 
+        modelParams.UseMemorymap = settings.TryMmap;
+        modelParams.UseMemoryLock = settings.UseMlock;
+
+        // Reflection fallback for any properties that may not exist in this LLamaSharp version
+        SetIntegralProperty(modelParams, "ContextSize", (uint)Math.Max(settings.ContextLength, 1));
+        SetIntegralProperty(modelParams, "GpuLayerCount", settings.CpuOnly ? 0 : settings.GpuOffloadLayers);
+        SetIntegralProperty(modelParams, "BatchSize", (uint)Math.Max(safeBatch, 1));
         SetPropertyIfExists(modelParams, "UseMemorymap", settings.TryMmap);
         SetPropertyIfExists(modelParams, "UseMemoryLock", settings.UseMlock);
-        SetPropertyIfExists(modelParams, "FlashAttention", settings.FlashAttention);
+        SetPropertyIfExists(modelParams, "FlashAttention", flashAttn);
+        SetPropertyIfExists(modelParams, "Embeddings", false);
 
         if (settings.RopeFrequencyBaseEnabled && settings.RopeFrequencyBase.HasValue)
         {
@@ -460,8 +477,8 @@ public class LlamaSharpService : ILlmService, IDisposable
 
     private static int EstimateTokenCount(string text)
     {
-        // Rough estimate: ~4 characters per token for English text
-        return Math.Max(1, text.Length / 4);
+        // Conservative estimate: ~2 characters per token (overestimates to stay within ctx)
+        return Math.Max(1, (int)Math.Ceiling(text.Length / 2.0));
     }
 
     public async Task<string> GenerateResponseAsync(string prompt, CancellationToken cancellationToken = default)
@@ -486,6 +503,14 @@ public class LlamaSharpService : ILlmService, IDisposable
             ResetContextForRequest(contextHandle.Context, false);
 
             var promptTokens = EstimateTokenCount(prompt);
+            // Guard against exceeding KV/cache slots to avoid llama_decode NoKvSlot errors
+            var safetyHeadroom = Math.Max(256, _runtimeSettings.MaxTokens + 64); // reserve space for generation
+            if (promptTokens >= settingsSnapshot.ContextSize - safetyHeadroom)
+            {
+                var msg = $"Prompt too long for context window (est {promptTokens} tokens, limit {settingsSnapshot.ContextSize - safetyHeadroom}).";
+                _debugLog.Add("llm", msg + " Clear chat or reduce prompt size.");
+                throw new InvalidOperationException(msg);
+            }
             _diagnostics.StartInference(promptTokens, _runtimeSettings, settingsSnapshot.ContextSize);
 
             // Use StatelessExecutor instead of InteractiveExecutor to avoid state management issues
@@ -560,6 +585,14 @@ public class LlamaSharpService : ILlmService, IDisposable
             ResetContextForRequest(contextHandle.Context, false);
 
             var promptTokens = EstimateTokenCount(prompt);
+            // Guard against exceeding KV/cache slots to avoid llama_decode NoKvSlot errors
+            var safetyHeadroom = Math.Max(256, _runtimeSettings.MaxTokens + 64); // reserve space for generation
+            if (promptTokens >= settingsSnapshot.ContextSize - safetyHeadroom)
+            {
+                var msg = $"Prompt too long for context window (est {promptTokens} tokens, limit {settingsSnapshot.ContextSize - safetyHeadroom}).";
+                _debugLog.Add("llm", msg + " Clear chat or reduce prompt size.");
+                throw new InvalidOperationException(msg);
+            }
             _diagnostics.StartInference(promptTokens, _runtimeSettings, settingsSnapshot.ContextSize);
 
             // Use StatelessExecutor instead of InteractiveExecutor to avoid state management issues
